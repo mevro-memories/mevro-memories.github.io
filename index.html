@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حكايتنا 💌 هدية مختلفة</title>
+<meta name="theme-color" content="#FFF6E0">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF6E0;--ink:#4A1B33;--pink:#FF6B8A;--card:#fff;--soft:#FFE6D0}
+@media (prefers-color-scheme:dark){:root{--bg:#2A1220;--ink:#FFEFD6;--card:#3B1A2D;--soft:#4A2438;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.7;overflow-x:hidden;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 50px;position:relative;z-index:1}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:900;font-size:26px}
+.btn{display:inline-block;background:var(--pink);color:#fff;font:900 16px Cairo,sans-serif;padding:10px 22px;border-radius:999px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:center}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink)}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.25;font-weight:900}
+h2{font-size:clamp(22px,5vw,32px);font-weight:900;margin:18px 0 6px}
+.lead{font-size:18px;margin-top:10px}
+.free{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 16px;font-weight:700;margin:12px 0 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:14px 0 30px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+.card .pic{height:100px;display:grid;place-items:center;font-size:40px}
+.card .b{padding:12px 14px 16px;display:grid;gap:8px}
+.card .b .btn{font-size:14px;padding:7px 14px;box-shadow:0 3px 0 var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+label{display:block;font-weight:700;margin-top:14px}
+input,textarea{width:100%;font:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+textarea{min-height:70px}
+.chips button{font:700 15px Cairo,sans-serif;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button.sel{background:var(--pink);color:#fff}
+.err{color:#c0153c;font-weight:700;min-height:26px}
+.note{opacity:.75;font-size:14px}
+/* gift page */
+#gv{--gb:#E5D9FF;--gi:#4B2E9A;--ga:#8E6BE8}
+.page{background:var(--gb);color:var(--gi);border:3px solid var(--gi);border-radius:28px;padding:24px 16px;text-align:center}
+.names{font-size:22px;font-weight:900;margin:2px 0 12px}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+@media(min-width:640px){.cnt{grid-template-columns:repeat(6,1fr)}}
+.cnt div{background:#ffffff55;border:2px solid var(--gi);border-radius:16px;padding:6px 2px}
+.cnt b{display:block;font-size:28px;line-height:1.2;color:var(--ga);font-variant-numeric:tabular-nums}
+.cnt span{font-size:13px;font-weight:700}
+.msg{white-space:pre-wrap;background:#ffffff55;border-radius:18px;padding:14px;margin-top:12px;text-align:start}
+.song{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px;margin:16px 0;color:var(--ink)}
+.cv{flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--ink);background:var(--soft) center/cover;display:grid;place-items:center;font-size:26px}
+.song .t{flex:1;min-width:0;font-weight:700}
+.song audio{width:100%;height:36px;margin-top:4px}
+.pinkbg{background:linear-gradient(#FFE6EC,#FFD3DE);border:2px solid #F2B5C5;border-radius:28px;padding:6px 0 22px;margin:18px 0;color:#5A3A22}
+.pinkbg h2{text-align:center;color:#8A3550}
+.stack{padding:0 12px;overflow:hidden}
+.board{position:relative;width:min(88%,340px);margin:26px auto;padding:14px 14px 16px;border-radius:6px;transform:rotate(var(--r,6deg));box-shadow:0 8px 18px #5a28144a;background:#F5E6C4 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");border:1px solid #D8BF8A}
+.stack .board:nth-child(odd){--r:6deg}
+.stack .board:nth-child(even){--r:-6deg}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;background:linear-gradient(103deg,transparent 38%,#5a3c1e2e 38.3%,transparent 38.7%),linear-gradient(77deg,transparent 68%,#5a3c1e24 68.3%,transparent 68.6%),linear-gradient(121deg,transparent 14%,#ffffff66 14.3%,transparent 14.7%),linear-gradient(8deg,transparent 82%,#5a3c1e1f 82.2%,transparent 82.5%)}
+.board img,.board video{display:block;width:100%;max-height:420px;object-fit:cover;border:1px solid #0002;background:#0001}
+.board figcaption{font:400 19px/1.6 'Aref Ruqaa',serif;color:#5A3A22;text-align:center;margin-top:10px;white-space:pre-wrap}
+.board textarea{margin-top:8px;border-color:#B99A62;background:#fff8e6;color:#4a3320;min-height:56px}
+.board .x{position:absolute;top:-10px;inset-inline-start:-10px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:#000;font-weight:900;cursor:pointer}
+.roses{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.roses span{position:absolute;top:-5vh;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-8vh) rotate(0)}50%{transform:translate(20px,50vh) rotate(90deg)}to{transform:translate(-10px,108vh) rotate(210deg)}}
+@media(prefers-reduced-motion:reduce){.roses{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="logo" href="#">حكايتنا💌</a><a class="btn alt" href="#admin">أدمن</a></nav>
+<main id="app"></main>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ====== غيّر القيم دي بس ====== */
+const CFG={apiKey:"AIzaSyBUVzQj3jHJRrdu5OUjPP4hXwkBPYxOH2o",authDomain:"hekayetna-1e268.firebaseapp.com",projectId:"hekayetna-1e268",storageBucket:"hekayetna-1e268.firebasestorage.app",messagingSenderId:"770898713049",appId:"1:770898713049:web:694bd111e40caa099ee1c8"};
+const ADMIN_EMAIL="yousef1abdo2@gmail.com";
+const WA="201062250102";
+/* ============================== */
+
+const T={lavender:['لافندر','💜','#E5D9FF','#4B2E9A','#8E6BE8'],creamy:['كريمي','🎁','#FFF1D6','#6B3F12','#E39A3B'],snow:['سنو','❄️','#EAF4FF','#1F4E79','#4C9BE0'],burgundy:['برجندي','🍷','#5A1428','#FFE3E8','#FF7B93'],green:['أخضر','🎄','#DFF1E3','#1F5A3C','#34A06B']};
+const $=s=>document.querySelector(s),app=$('#app');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const rid=()=>Math.random().toString(36).slice(2,10);
+const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let timer,roses,urls=[],auth,db;
+const clean=()=>{clearInterval(timer);roses&&roses.remove();roses=null;urls.forEach(URL.revokeObjectURL);urls=[]};
+const ou=f=>{const u=URL.createObjectURL(f);urls.push(u);return u};
+const link=id=>location.origin+location.pathname+'#g/'+id;
+const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
+const isAdmin=()=>auth.currentUser&&auth.currentUser.email===ADMIN_EMAIL;
+
+/* ---------- home ---------- */
+function home(){
+  app.innerHTML=`<h1>حكايتنا.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p><div class="free">💝 كل الديزاينات ببلاش 100%</div><h2>اختار الديزاين</h2><div class="grid" id="shop"></div><p>محتاج مساعدة؟</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="${wa('عايز أعمل هدية من حكايتنا')}">اطلب على واتساب</a></div>`;
+  Object.entries(T).forEach(([k,t])=>{const c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn">جرّب وعدّل ببلاش</a><a class="btn alt" target="_blank" rel="noopener">اطلب على واتساب</a></div>';
+    const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent='ديزاين '+t[0];
+    const [a,b]=c.querySelectorAll('a');a.href='#e/new/'+k;b.href=wa('عايز ديزاين '+t[0]+' من حكايتنا');$('#shop').appendChild(c)})
+}
+
+/* ---------- boards ---------- */
+const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
+const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block';return f};
+function board(it){const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url;m.alt='';m.loading='lazy'}
+  b.appendChild(m);if(it.cap)b.appendChild(el('figcaption','',it.cap));return b}
+
+/* ---------- gift view ---------- */
+const diff=(a,b)=>{let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate(),h=b.getHours()-a.getHours(),i=b.getMinutes()-a.getMinutes(),s=b.getSeconds()-a.getSeconds();
+  if(s<0){s+=60;i--}if(i<0){i+=60;h--}if(h<0){h+=24;d--}if(d<0){d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();m--}if(m<0){m+=12;y--}return[y,m,d,h,i,s]};
+async function viewGift(id){
+  app.innerHTML='<p>ثانية واحدة…</p>';
+  let g;try{const s=await getDoc(doc(db,'gifts',id));if(!s.exists()){app.innerHTML='<h2>الهدية دي مش موجودة 💔</h2>';return}g=s.data()}catch(e){app.innerHTML='<h2>مقدرناش نفتح الهدية.</h2>';return}
+  const t=T[g.theme]||T.lavender;app.innerHTML='<div id="gv"></div>';const gv=$('#gv');
+  gv.style.setProperty('--gb',t[2]);gv.style.setProperty('--gi',t[3]);gv.style.setProperty('--ga',t[4]);
+  if(g.pw){gv.innerHTML='<div class="page"><div style="font-size:48px">🔒</div><h2>الهدية دي بباسورد</h2><input id="lk" type="password" aria-label="الباسورد"><div class="err" id="lkE"></div><button class="btn" id="lkB">افتح</button></div>';
+    $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw)render();else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
+  render();
+  function render(){
+    gv.innerHTML='<div class="page"><h2 id="gT" style="margin-top:0"></h2><div class="names" id="gN"></div><div class="cnt"></div><div class="msg" id="gM"></div></div><div id="gS"></div><div id="gP"></div><div id="gW"></div>';
+    $('#gT').textContent=g.title||'حكايتنا';$('#gN').textContent=(g.n1||'')+' 💕 '+(g.n2||'');
+    g.msg?$('#gM').textContent=g.msg:$('#gM').remove();
+    if(g.song){const s=el('div','song'),cv=el('div','cv'),w=el('div','t');
+      g.song.cover?cv.style.backgroundImage=`url("${g.song.cover.url}")`:cv.textContent='🎵';
+      w.appendChild(el('div','',g.song.name||'أغنيتنا'));if(g.song.yt)w.appendChild(yt(g.song.yt));s.append(cv,w);$('#gS').appendChild(s)}
+    [['gP',g.photos,'صورنا'],['gW',g.videos,'فيديوهاتنا']].forEach(([bx,arr,title])=>{if(!arr||!arr.length)return;
+      const s=el('div','pinkbg'),stk=el('div','stack');s.appendChild(el('h2','',title));arr.forEach(it=>stk.appendChild(board(it)));s.appendChild(stk);$('#'+bx).appendChild(s)});
+    const box=gv.querySelector('.cnt');['سنة','شهر','يوم','ساعة','دقيقة','ثانية'].forEach(l=>{const d=el('div');d.innerHTML='<b>0</b><span></span>';d.querySelector('span').textContent=l;box.appendChild(d)});
+    const bs=box.querySelectorAll('b'),start=new Date(g.metAt),tick=()=>diff(start,new Date()).forEach((v,i)=>bs[i].textContent=Math.max(0,v));tick();timer=setInterval(tick,1000);
+    roses=el('div','roses');for(let i=0;i<10;i++){const s=el('span','',i%3?'🌹':'🌸'),r=Math.random();s.style.cssText=`left:${Math.random()*96}%;font-size:${12+r*8}px;opacity:${.2+r*.15};animation-duration:${16+r*12}s;animation-delay:-${Math.random()*20}s`;roses.appendChild(s)}document.body.appendChild(roses);
+    if(isAdmin()||auth.currentUser.uid===g.ownerUid){const r=el('div','row'),e=el('a','btn alt','تعديل');e.href='#e/'+id;r.appendChild(e);gv.appendChild(r)}
+  }
+}
+
+/* ---------- editor ---------- */
+async function edit(id,theme){
+  let cur;
+  if(id==='new'){cur={id:rid(),theme,title:'حكايتنا',n1:'',n2:'',metAt:'',msg:'',pw:'',photos:[],videos:[],song:null}}
+  else{try{const s=await getDoc(doc(db,'gifts',id));if(!s.exists()){app.innerHTML='<h2>الهدية مش موجودة.</h2>';return}cur=s.data();cur.id=id;cur.photos=cur.photos||[];cur.videos=cur.videos||[]}catch(e){app.innerHTML='<h2>حصلت مشكلة في التحميل.</h2>';return}
+    if(!isAdmin()&&cur.ownerUid!==auth.currentUser.uid){app.innerHTML='<h2>تعديل الهدية متاح من الجهاز اللي اتعملت منه بس.</h2>';return}}
+  app.innerHTML=`<h2>عدّل هديتك</h2><label>الديزاين</label><div class="chips row" id="chips"></div><label>عنوان الهدية</label><input id="eT" maxlength="60"><label>اسمك</label><input id="e1" maxlength="30"><label>اسم حبيبك</label><input id="e2" maxlength="30"><label>أول يوم عرفتوا بعض فيه</label><input id="eD" type="datetime-local"><label>رسالتك</label><textarea id="eM" maxlength="2000"></textarea>
+  <label>صوركم (لحد 5 صور، كل صورة ليها حكاية)</label><input id="fP" type="file" accept="image/*" multiple><div class="stack" id="lP"></div>
+  <label>فيديوهاتكم (حط لينك يوتيوب Unlisted، وكل فيديو ليه حكاية)</label><div class="row"><input id="yV" placeholder="لينك يوتيوب" style="flex:1"><button class="btn alt" id="aV" type="button">إضافة</button></div><div class="stack" id="lV"></div>
+  <label>اسم الأغنية</label><input id="sN" maxlength="60"><label>لينك الأغنية (يوتيوب)</label><input id="sY" placeholder="لينك يوتيوب"><label>صورة الأغنية (اختياري)</label><input id="fC" type="file" accept="image/*"><div class="song" id="sP" hidden></div>
+  <label>الباسورد</label><input id="eP" maxlength="30" placeholder="${id==='new'?'سيبه فاضي لو مش عايز':'سيبه فاضي لو مش عايز تغيّره'}">
+  <div class="err" id="eE"></div><div class="row"><button class="btn" id="sv">حفظ</button><a class="btn alt" href="#">رجوع</a></div><div id="done"></div>`;
+  $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;
+  if(cur.song){$('#sN').value=cur.song.name||'';$('#sY').value=cur.song.yt?'https://youtu.be/'+cur.song.yt:''}
+  const chips=()=>{const c=$('#chips');c.textContent='';Object.keys(T).forEach(k=>{const b=el('button',cur.theme===k?'sel':'',T[k][1]+' '+T[k][0]);b.type='button';b.onclick=()=>{cur.theme=k;chips()};c.appendChild(b)})};chips();
+  const list=(box,arr)=>{box.textContent='';arr.forEach((it,i)=>{const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url}
+    const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','حذف');x.onclick=()=>{arr.splice(i,1);list(box,arr)};
+    const t=document.createElement('textarea');t.value=it.cap||'';t.placeholder='اكتب حكاية '+(it.yt?'الفيديو':'الصورة');t.oninput=()=>it.cap=t.value;b.append(x,m,t);box.appendChild(b)})};
+  const paint=()=>{list($('#lP'),cur.photos);list($('#lV'),cur.videos);const s=$('#sP'),c=cur.song&&cur.song.cover;s.hidden=!c;if(c){s.textContent='';const cv=el('div','cv');cv.style.backgroundImage=`url("${c.url}")`;s.append(cv,el('div','t','صورة الأغنية'))}};paint();
+  $('#fP').onchange=async e=>{for(const f of e.target.files){if(cur.photos.length>=5){$('#eE').textContent='أقصى عدد 5 صور.';break}cur.photos.push({url:await shrink(f,720,.6),cap:''})}e.target.value='';paint()};
+  $('#aV').onclick=()=>{const v=ytid($('#yV').value);if(!v){$('#eE').textContent='لينك اليوتيوب مش مظبوط.';return}$('#eE').textContent='';cur.videos.push({yt:v,cap:''});$('#yV').value='';paint()};
+  $('#fC').onchange=async e=>{const f=e.target.files[0];if(!f)return;cur.song=cur.song||{};cur.song.cover={url:await shrink(f,240,.7)};paint()};
+  $('#sv').onclick=async()=>{const E=$('#eE');if(!$('#eD').value){E.textContent='اكتب تاريخ أول يوم عشان العداد يشتغل.';return}
+    const sy=$('#sY').value.trim(),sid=ytid(sy);if(sy&&!sid){E.textContent='لينك الأغنية مش مظبوط.';return}
+    $('#sv').disabled=true;E.textContent='بنحفظ…';
+    try{cur.title=$('#eT').value||'حكايتنا';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;
+      const pw=$('#eP').value;if(pw)cur.pw=await sha(pw);
+      const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover;cur.song=(sn||sid||cov)?{name:sn||'أغنيتنا',yt:sid||null,cover:cov||null}:null;
+      const data={...cur,ownerUid:cur.ownerUid||auth.currentUser.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
+      if(JSON.stringify(data).length>900000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
+      await setDoc(doc(db,'gifts',cur.id),data);
+      E.textContent='';const l=link(cur.id);$('#done').innerHTML='<h2>اتحفظت 🎉</h2><p>ابعت اللينك ده لحبيبك:</p>';
+      const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('حكايتنا 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)
+    }catch(err){E.textContent='معرفناش نحفظ: '+(err&&err.code||'تأكد من إعدادات Firebase')}
+    $('#sv').disabled=false};
+}
+
+/* ---------- admin ---------- */
+async function admin(){
+  app.innerHTML='<h2>لوحة الأدمن</h2><div id="ad"></div>';const ad=$('#ad');
+  if(!isAdmin()){ad.innerHTML='<label>الإيميل</label><input id="am" type="email"><label>الباسورد</label><input id="ap" type="password"><div class="err" id="ae"></div><button class="btn" id="ag">دخول</button>';
+    $('#ag').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#am').value,$('#ap').value);admin()}catch(e){$('#ae').textContent='بيانات الدخول غلط.'}};return}
+  const q=await getDocs(query(collection(db,'gifts'),orderBy('createdAt','desc')));
+  ad.innerHTML='<p id="ac"></p><div class="grid" id="al"></div><button class="btn alt" id="ao">تسجيل خروج</button>';$('#ac').textContent='عدد الهدايا: '+q.size;
+  q.forEach(d=>{const g=d.data(),t=T[g.theme]||T.lavender,c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn">فتح</a><a class="btn alt">تعديل</a><button class="btn alt cp">نسخ اللينك</button><button class="btn alt dl">حذف</button></div>';
+    const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent=(g.n1||'؟')+' 💕 '+(g.n2||'؟');
+    const [o,e]=c.querySelectorAll('a');o.href='#g/'+d.id;e.href='#e/'+d.id;
+    c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(d.id));ev.target.textContent='اتنسخ ✓'};
+    const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}
+      await deleteDoc(doc(db,'gifts',d.id));admin()};
+    $('#al').appendChild(c)});
+  $('#ao').onclick=async()=>{await signOut(auth);await signInAnonymously(auth);admin()}
+}
+
+/* ---------- router ---------- */
+function route(){clean();window.scrollTo(0,0);const h=location.hash.slice(1),p=h.split('/');
+  if(p[0]==='g'&&p[1])viewGift(p[1]);else if(p[0]==='e'&&p[1])edit(p[1],p[2]||'lavender');else if(h==='admin')admin();else home()}
+(async()=>{
+  try{
+    const fb=initializeApp(CFG);auth=getAuth(fb);db=getFirestore(fb);
+    await new Promise(r=>{const u=onAuthStateChanged(auth,()=>{u();r()})});
+    if(!auth.currentUser)await signInAnonymously(auth);
+    addEventListener('hashchange',route);route();
+  }catch(e){
+    const c=e&&e.code||'',m={'auth/operation-not-allowed':'فعّل Anonymous في Authentication > Sign-in method.','auth/unauthorized-domain':'ضيف دومين الموقع في Authentication > Settings > Authorized domains.','auth/invalid-api-key':'مفتاح Firebase في index.html غلط.'};
+    app.innerHTML='<h2>حصلت مشكلة في تشغيل الموقع</h2><p></p><p dir="ltr" style="opacity:.7"></p>';
+    app.querySelectorAll('p')[0].textContent=m[c]||'راجع إعدادات Firebase.';app.querySelectorAll('p')[1].textContent=c||String(e);
+  }
+})();
+</script>
+</body>
+</html>
