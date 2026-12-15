@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حكايتنا 💌 هدية مختلفة</title>
+<title>Mevro 💌 هدية مختلفة</title>
 <meta name="theme-color" content="#FFF6E0">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Cairo:wght@400;700;900&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFF6E0;--ink:#4A1B33;--pink:#FF6B8A;--card:#fff;--soft:#FFE6D0}
 @media (prefers-color-scheme:dark){:root{--bg:#2A1220;--ink:#FFEFD6;--card:#3B1A2D;--soft:#4A2438;color-scheme:dark}}
@@ -15,7 +15,7 @@ a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px 50px;position:relative;z-index:1}
 nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
-.logo{font-weight:900;font-size:26px}
+.logo{font-family:'Montserrat','Cairo',sans-serif;font-weight:800;font-size:28px;letter-spacing:.5px}
 .btn{display:inline-block;background:var(--pink);color:#fff;font:900 16px Cairo,sans-serif;padding:10px 22px;border-radius:999px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:center}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.alt{background:var(--card);color:var(--ink)}
@@ -46,8 +46,9 @@ textarea{min-height:70px}
 .cnt b{display:block;font-size:28px;line-height:1.2;color:var(--ga);font-variant-numeric:tabular-nums}
 .cnt span{font-size:13px;font-weight:700}
 .msg{white-space:pre-wrap;background:#ffffff55;border-radius:18px;padding:14px;margin-top:12px;text-align:start}
-.song{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px;margin:16px 0;color:var(--ink)}
-.cv{flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--ink);background:var(--soft) center/cover;display:grid;place-items:center;font-size:26px}
+.song{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:12px;margin:0 0 16px;color:var(--ink)}
+.song .top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.cv{flex:none;width:116px;height:116px;border-radius:14px;border:2px solid var(--ink);background:var(--soft) center/cover;display:grid;place-items:center;font-size:50px}
 .song .t{flex:1;min-width:0;font-weight:700}
 .song audio{width:100%;height:36px;margin-top:4px}
 .pinkbg{background:linear-gradient(#FFE6EC,#FFD3DE);border:2px solid #F2B5C5;border-radius:28px;padding:6px 0 22px;margin:18px 0;color:#5A3A22}
@@ -65,23 +66,38 @@ textarea{min-height:70px}
 .roses span{position:absolute;top:-5vh;animation:fall linear infinite}
 @keyframes fall{from{transform:translate(0,-8vh) rotate(0)}50%{transform:translate(20px,50vh) rotate(90deg)}to{transform:translate(-10px,108vh) rotate(210deg)}}
 @media(prefers-reduced-motion:reduce){.roses{display:none}}
+
+[hidden]{display:none!important}
+.lbtn{display:block;width:100%;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 16px}
+.stat{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:8px;text-align:center}.stat b{font-size:26px;display:block;line-height:1.3}.stat span{font-size:13px;font-weight:700}
+select{width:100%;font:inherit;padding:8px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+#sP{display:flex;justify-content:center}
+#splash{position:fixed;inset:0;z-index:99;background:#000;display:grid;place-items:center;animation:sfade 3s linear forwards}
+#splash .lg{color:#fff;font:700 clamp(40px,14vw,84px)/1 'Montserrat',sans-serif;letter-spacing:.16em;padding-inline-start:.16em;animation:szoom 3s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes szoom{from{transform:scale(.55);opacity:0}25%{opacity:1}to{transform:scale(1.18)}}
+@keyframes sfade{0%,78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="logo" href="#">حكايتنا💌</a><a class="btn alt" href="#admin">أدمن</a></nav>
+<div id="splash"><div class="lg" dir="ltr">MEVRO</div></div>
+<nav><a class="logo" href="#" dir="ltr">Mevro💌</a><a class="btn alt" id="nv" href="#login">دخول</a></nav>
 <main id="app"></main>
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signOut,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,RecaptchaVerifier,signInWithPhoneNumber,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,query,orderBy,where,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ====== غيّر القيم دي بس ====== */
+/* ====== الإعدادات ====== */
 const CFG={apiKey:"AIzaSyBUVzQj3jHJRrdu5OUjPP4hXwkBPYxOH2o",authDomain:"hekayetna-1e268.firebaseapp.com",projectId:"hekayetna-1e268",storageBucket:"hekayetna-1e268.firebasestorage.app",messagingSenderId:"770898713049",appId:"1:770898713049:web:694bd111e40caa099ee1c8"};
-const ADMIN_EMAIL="yousef1abdo2@gmail.com";
-const WA="201062250102";
-/* ============================== */
+const ADMIN_EMAIL="yousef1abdo2@gmail.com",WA="201062250102",PAY="01062250102";
+const LOGIN={google:true,phone:true,facebook:false,apple:false}; // فعّل facebook/apple بعد ما تظبطهم في Firebase
+const PLANS={p1:{n:'باقة ديزاين',d:1,p:10},p2:{n:'باقة ديزاينين',d:2,p:15},p5:{n:'باقة 5 ديزاينات',d:5,p:30}};
+const MAXP=10;
+/* ======================= */
 
 const T={lavender:['لافندر','💜','#E5D9FF','#4B2E9A','#8E6BE8'],creamy:['كريمي','🎁','#FFF1D6','#6B3F12','#E39A3B'],snow:['سنو','❄️','#EAF4FF','#1F4E79','#4C9BE0'],burgundy:['برجندي','🍷','#5A1428','#FFE3E8','#FF7B93'],green:['أخضر','🎄','#DFF1E3','#1F5A3C','#34A06B']};
 const $=s=>document.querySelector(s),app=$('#app');
@@ -89,24 +105,75 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const rid=()=>Math.random().toString(36).slice(2,10);
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let timer,roses,urls=[],auth,db;
-const clean=()=>{clearInterval(timer);roses&&roses.remove();roses=null;urls.forEach(URL.revokeObjectURL);urls=[]};
-const ou=f=>{const u=URL.createObjectURL(f);urls.push(u);return u};
+let timer,roses,auth,db,me=null,afterLogin='',rv=null;
+const clean=()=>{clearInterval(timer);roses&&roses.remove();roses=null};
 const link=id=>location.origin+location.pathname+'#g/'+id;
 const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
-const isAdmin=()=>auth.currentUser&&auth.currentUser.email===ADMIN_EMAIL;
+const isAdmin=()=>{const u=auth.currentUser;return !!u&&u.email===ADMIN_EMAIL&&u.providerData.some(p=>p.providerId==='password')};
+const can=()=>!!me&&!me.disabled&&me.quota>me.used;
+const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
+const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block;border-radius:12px';return f};
+const fail=(c)=>({'auth/operation-not-allowed':'الطريقة دي لسه مش متفعلة.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/invalid-phone-number':'رقم الموبايل مش مظبوط.','auth/invalid-verification-code':'الكود غلط.','auth/too-many-requests':'محاولات كتير، جرب بعد شوية.','auth/popup-blocked':'المتصفح قفل النافذة، اسمح بيها وجرب تاني.'}[c]??('حصلت مشكلة: '+c));
+
+async function loadMe(){const u=auth.currentUser;me=null;if(!u||isAdmin())return;const r=doc(db,'users',u.uid);let s=await getDoc(r);
+  if(!s.exists()){await setDoc(r,{name:u.displayName||'',email:u.email||'',phone:u.phoneNumber||'',quota:0,used:0,disabled:false,plan:null,pending:null,createdAt:Date.now()});s=await getDoc(r)}me=s.data()}
+function renderNav(){const n=$('#nv');if(auth.currentUser){n.textContent='خروج';n.href='#';n.onclick=async e=>{e.preventDefault();await signOut(auth);location.hash=''}}else{n.textContent='دخول';n.href='#login';n.onclick=null}}
+
+/* ---------- cards ---------- */
+function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
+  c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn">فتح</a><a class="btn alt">تعديل</a>'+(adm?'<button class="btn alt cp">نسخ اللينك</button><button class="btn alt dl">حذف</button>':'')+'</div>';
+  const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent=(g.n1||'؟')+' 💕 '+(g.n2||'؟');
+  const [o,e]=c.querySelectorAll('a');o.href='#g/'+id;e.href='#e/'+id;
+  if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(id));ev.target.textContent='اتنسخ ✓'};
+    const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}await deleteDoc(doc(db,'gifts',id));admin()}}
+  return c}
 
 /* ---------- home ---------- */
 function home(){
-  app.innerHTML=`<h1>حكايتنا.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p><div class="free">💝 كل الديزاينات ببلاش 100%</div><h2>اختار الديزاين</h2><div class="grid" id="shop"></div><p>محتاج مساعدة؟</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="${wa('عايز أعمل هدية من حكايتنا')}">اطلب على واتساب</a></div>`;
-  Object.entries(T).forEach(([k,t])=>{const c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn">جرّب وعدّل ببلاش</a><a class="btn alt" target="_blank" rel="noopener">اطلب على واتساب</a></div>';
+  const st=me?(me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':me.quota?`<p class="note">باقيلك ${Math.max(0,me.quota-me.used)} من ${me.quota} ديزاين.</p>`:''):'';
+  app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p><div class="free">الباقات بتبدأ من 10 جنيه</div>${st}<div class="row"><a class="btn" href="#sub">اشترك</a></div><h2>الديزاينات</h2><div class="grid" id="shop"></div><div id="mine"></div><p>محتاج مساعدة؟</p><div class="row"><a class="btn alt" target="_blank" rel="noopener" href="${wa('محتاج مساعدة في Mevro')}">كلمنا على واتساب</a></div>`;
+  Object.entries(T).forEach(([k,t])=>{const c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn"></a></div>';
     const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent='ديزاين '+t[0];
-    const [a,b]=c.querySelectorAll('a');a.href='#e/new/'+k;b.href=wa('عايز ديزاين '+t[0]+' من حكايتنا');$('#shop').appendChild(c)})
+    const a=c.querySelector('a');a.textContent=can()?'اعمل هديتك بالديزاين ده':'اشترك';a.href=can()?'#e/new/'+k:'#sub';$('#shop').appendChild(c)});
+  const u=auth.currentUser;if(u&&!isAdmin())getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{const m=$('#mine');if(!m||!q.size)return;m.innerHTML='<h2>هدايتك</h2><div class="grid"></div>';q.forEach(d=>m.querySelector('.grid').appendChild(gcard(d.id,d.data(),false)))}).catch(()=>{})
+}
+
+/* ---------- login ---------- */
+function loginView(){
+  if(rv){try{rv.clear()}catch(e){}rv=null}
+  app.innerHTML='<h2>سجّل دخول</h2><p class="lead">سجّل الأول عشان تشترك وتعمل هديتك.</p><div id="lb"></div><div id="lp" hidden><label>رقم الموبايل</label><input id="pn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><button class="btn lbtn" id="ps" type="button">ابعت الكود</button><div id="pc" hidden><label>الكود اللي جالك</label><input id="pk" inputmode="numeric" dir="ltr"><button class="btn lbtn" id="pg" type="button">تأكيد</button></div></div><div class="err" id="le"></div><div id="rc"></div>';
+  const E=$('#le'),done=()=>{},run=async p=>{try{await signInWithPopup(auth,p)}catch(e){E.textContent=fail(e.code)}};
+  const add=(t,f)=>{const b=el('button','btn alt lbtn',t);b.type='button';b.onclick=f;$('#lb').appendChild(b)};
+  if(LOGIN.google)add('المتابعة بحساب Google',()=>run(new GoogleAuthProvider()));
+  if(LOGIN.facebook)add('المتابعة بحساب Facebook',()=>run(new FacebookAuthProvider()));
+  if(LOGIN.apple)add('المتابعة بحساب Apple / iCloud',()=>run(new OAuthProvider('apple.com')));
+  if(LOGIN.phone)add('المتابعة برقم الموبايل',()=>{$('#lp').hidden=false});
+  let conf;
+  $('#ps').onclick=async()=>{E.textContent='';let n=$('#pn').value.replace(/[\s-]/g,'');if(n.startsWith('01'))n='+2'+n;else if(n.startsWith('20'))n='+'+n;
+    try{rv=rv||new RecaptchaVerifier(auth,'rc',{size:'invisible'});conf=await signInWithPhoneNumber(auth,n,rv);$('#pc').hidden=false}catch(e){E.textContent=fail(e.code);try{rv.clear()}catch(x){}rv=null}};
+  $('#pg').onclick=async()=>{try{await conf.confirm($('#pk').value.trim())}catch(e){E.textContent=fail(e.code)}}
+}
+
+/* ---------- subscribe ---------- */
+function subView(){
+  if(!auth.currentUser){afterLogin='#sub';location.hash='#login';return}
+  if(isAdmin()){app.innerHTML='<h2>انت الأدمن 👑</h2><p>الباقات للعملاء بس.</p>';return}
+  if(!me){app.innerHTML='<h2>مقدرناش نحمّل حسابك.</h2><p>تأكد من إعدادات Firebase وحدّث الصفحة.</p>';return}
+  app.innerHTML='<h2>اختار باقتك</h2><p class="lead">كل ديزاين بتعمل بيه هدية بحد أقصى '+MAXP+' صور وفيديوهات وأغنية.</p>'+(me.pending?'<p class="note">عندك طلب قيد المراجعة.</p>':'')+'<div class="grid" id="pl"></div>';
+  Object.entries(PLANS).forEach(([k,p])=>{const c=el('div','card');c.innerHTML='<div class="pic" style="background:var(--soft)"></div><div class="b"><b></b><span></span><button class="btn">اشتراك</button></div>';
+    c.querySelector('.pic').textContent=p.p+' جنيه';c.querySelector('.pic').style.fontWeight='900';c.querySelector('b').textContent=p.n;c.querySelector('span').textContent=p.d+(p.d===1?' ديزاين':' ديزاينات');
+    c.querySelector('button').onclick=()=>payView(k);$('#pl').appendChild(c)})
+}
+function payView(k){const p=PLANS[k];
+  app.innerHTML=`<h2>${p.n}</h2><p class="lead">حوّل <b>${p.p} جنيه</b> على فودافون كاش:</p><div class="row"><input id="pnum" readonly dir="ltr" style="flex:1" value="${PAY}"><button class="btn alt" id="pcp" type="button">نسخ</button></div><label>رقم الموبايل اللي حولت منه</label><input id="sn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><div class="err" id="pe"></div><button class="btn" id="pd" type="button">اشتراك، حوّلت</button><div id="po"></div>`;
+  $('#pcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAY);$('#pcp').textContent='اتنسخ ✓'};
+  $('#pd').onclick=async()=>{const s=$('#sn').value.trim();if(s.length<10){$('#pe').textContent='اكتب رقم الموبايل اللي حولت منه.';return}
+    $('#pd').disabled=true;try{const u=auth.currentUser;await setDoc(doc(db,'orders',rid()),{uid:u.uid,plan:k,amount:p.p,senderPhone:s,name:me.name||'',email:me.email||'',phone:me.phone||'',status:'pending',createdAt:Date.now()});await updateDoc(doc(db,'users',u.uid),{pending:k});me.pending=k;
+      $('#pe').textContent='';$('#po').innerHTML='<h2>وصلنا طلبك ✅</h2><p>الاشتراك بيتفعل أول ما نتأكد من التحويل. تقدر تبعتلنا صورة التحويل على واتساب لو حابب.</p>';
+      const a=el('a','btn alt','ابعت صورة التحويل');a.href=wa(`حولت ${p.p} جنيه لباقة ${p.n} من رقم ${s}`);a.target='_blank';a.rel='noopener';$('#po').appendChild(a)}catch(e){$('#pe').textContent='معرفناش نسجل الطلب: '+(e.code||'')}$('#pd').disabled=false}
 }
 
 /* ---------- boards ---------- */
-const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
-const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block';return f};
 function board(it){const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url;m.alt='';m.loading='lazy'}
   b.appendChild(m);if(it.cap)b.appendChild(el('figcaption','',it.cap));return b}
 
@@ -122,32 +189,33 @@ async function viewGift(id){
     $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw)render();else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
   render();
   function render(){
-    gv.innerHTML='<div class="page"><h2 id="gT" style="margin-top:0"></h2><div class="names" id="gN"></div><div class="cnt"></div><div class="msg" id="gM"></div></div><div id="gS"></div><div id="gP"></div><div id="gW"></div>';
-    $('#gT').textContent=g.title||'حكايتنا';$('#gN').textContent=(g.n1||'')+' 💕 '+(g.n2||'');
+    gv.innerHTML='<div id="gS"></div><div class="page"><h2 id="gT" style="margin-top:0"></h2><div class="names" id="gN"></div><div class="msg" id="gM"></div><div class="cnt"></div></div><div id="gP"></div><div id="gW"></div>';
+    $('#gT').textContent=g.title||'Mevro';$('#gN').textContent=(g.n1||'')+' 💕 '+(g.n2||'');
     g.msg?$('#gM').textContent=g.msg:$('#gM').remove();
-    if(g.song){const s=el('div','song'),cv=el('div','cv'),w=el('div','t');
+    if(g.song){const s=el('div','song'),tp=el('div','top'),cv=el('div','cv');
       g.song.cover?cv.style.backgroundImage=`url("${g.song.cover.url}")`:cv.textContent='🎵';
-      w.appendChild(el('div','',g.song.name||'أغنيتنا'));if(g.song.yt)w.appendChild(yt(g.song.yt));s.append(cv,w);$('#gS').appendChild(s)}
+      tp.append(cv,el('div','t',g.song.name||'أغنيتنا'));s.appendChild(tp);if(g.song.yt)s.appendChild(yt(g.song.yt));$('#gS').appendChild(s)}
     [['gP',g.photos,'صورنا'],['gW',g.videos,'فيديوهاتنا']].forEach(([bx,arr,title])=>{if(!arr||!arr.length)return;
       const s=el('div','pinkbg'),stk=el('div','stack');s.appendChild(el('h2','',title));arr.forEach(it=>stk.appendChild(board(it)));s.appendChild(stk);$('#'+bx).appendChild(s)});
     const box=gv.querySelector('.cnt');['سنة','شهر','يوم','ساعة','دقيقة','ثانية'].forEach(l=>{const d=el('div');d.innerHTML='<b>0</b><span></span>';d.querySelector('span').textContent=l;box.appendChild(d)});
     const bs=box.querySelectorAll('b'),start=new Date(g.metAt),tick=()=>diff(start,new Date()).forEach((v,i)=>bs[i].textContent=Math.max(0,v));tick();timer=setInterval(tick,1000);
     roses=el('div','roses');for(let i=0;i<10;i++){const s=el('span','',i%3?'🌹':'🌸'),r=Math.random();s.style.cssText=`left:${Math.random()*96}%;font-size:${12+r*8}px;opacity:${.2+r*.15};animation-duration:${16+r*12}s;animation-delay:-${Math.random()*20}s`;roses.appendChild(s)}document.body.appendChild(roses);
-    if(isAdmin()||auth.currentUser.uid===g.ownerUid){const r=el('div','row'),e=el('a','btn alt','تعديل');e.href='#e/'+id;r.appendChild(e);gv.appendChild(r)}
+    const u=auth.currentUser;if(u&&(isAdmin()||u.uid===g.ownerUid)){const r=el('div','row'),e=el('a','btn alt','تعديل');e.href='#e/'+id;r.appendChild(e);gv.appendChild(r)}
   }
 }
 
 /* ---------- editor ---------- */
 async function edit(id,theme){
-  let cur;
-  if(id==='new'){cur={id:rid(),theme,title:'حكايتنا',n1:'',n2:'',metAt:'',msg:'',pw:'',photos:[],videos:[],song:null}}
+  const u=auth.currentUser;if(!u){afterLogin=location.hash;location.hash='#login';return}
+  let cur,fresh=id==='new';
+  if(fresh){if(!isAdmin()&&!can()){location.hash='#sub';return}cur={id:rid(),theme,title:'Mevro',n1:'',n2:'',metAt:'',msg:'',pw:'',photos:[],videos:[],song:null}}
   else{try{const s=await getDoc(doc(db,'gifts',id));if(!s.exists()){app.innerHTML='<h2>الهدية مش موجودة.</h2>';return}cur=s.data();cur.id=id;cur.photos=cur.photos||[];cur.videos=cur.videos||[]}catch(e){app.innerHTML='<h2>حصلت مشكلة في التحميل.</h2>';return}
-    if(!isAdmin()&&cur.ownerUid!==auth.currentUser.uid){app.innerHTML='<h2>تعديل الهدية متاح من الجهاز اللي اتعملت منه بس.</h2>';return}}
+    if(!isAdmin()&&cur.ownerUid!==u.uid){app.innerHTML='<h2>مش تقدر تعدل الهدية دي.</h2>';return}}
   app.innerHTML=`<h2>عدّل هديتك</h2><label>الديزاين</label><div class="chips row" id="chips"></div><label>عنوان الهدية</label><input id="eT" maxlength="60"><label>اسمك</label><input id="e1" maxlength="30"><label>اسم حبيبك</label><input id="e2" maxlength="30"><label>أول يوم عرفتوا بعض فيه</label><input id="eD" type="datetime-local"><label>رسالتك</label><textarea id="eM" maxlength="2000"></textarea>
-  <label>صوركم (لحد 5 صور، كل صورة ليها حكاية)</label><input id="fP" type="file" accept="image/*" multiple><div class="stack" id="lP"></div>
+  <label>صوركم (لحد ${MAXP} صور، كل صورة ليها حكاية)</label><input id="fP" type="file" accept="image/*" multiple><div class="stack" id="lP"></div>
   <label>فيديوهاتكم (حط لينك يوتيوب Unlisted، وكل فيديو ليه حكاية)</label><div class="row"><input id="yV" placeholder="لينك يوتيوب" style="flex:1"><button class="btn alt" id="aV" type="button">إضافة</button></div><div class="stack" id="lV"></div>
   <label>اسم الأغنية</label><input id="sN" maxlength="60"><label>لينك الأغنية (يوتيوب)</label><input id="sY" placeholder="لينك يوتيوب"><label>صورة الأغنية (اختياري)</label><input id="fC" type="file" accept="image/*"><div class="song" id="sP" hidden></div>
-  <label>الباسورد</label><input id="eP" maxlength="30" placeholder="${id==='new'?'سيبه فاضي لو مش عايز':'سيبه فاضي لو مش عايز تغيّره'}">
+  <label>الباسورد</label><input id="eP" maxlength="30" placeholder="${fresh?'سيبه فاضي لو مش عايز':'سيبه فاضي لو مش عايز تغيّره'}">
   <div class="err" id="eE"></div><div class="row"><button class="btn" id="sv">حفظ</button><a class="btn alt" href="#">رجوع</a></div><div id="done"></div>`;
   $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;
   if(cur.song){$('#sN').value=cur.song.name||'';$('#sY').value=cur.song.yt?'https://youtu.be/'+cur.song.yt:''}
@@ -155,57 +223,71 @@ async function edit(id,theme){
   const list=(box,arr)=>{box.textContent='';arr.forEach((it,i)=>{const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url}
     const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','حذف');x.onclick=()=>{arr.splice(i,1);list(box,arr)};
     const t=document.createElement('textarea');t.value=it.cap||'';t.placeholder='اكتب حكاية '+(it.yt?'الفيديو':'الصورة');t.oninput=()=>it.cap=t.value;b.append(x,m,t);box.appendChild(b)})};
-  const paint=()=>{list($('#lP'),cur.photos);list($('#lV'),cur.videos);const s=$('#sP'),c=cur.song&&cur.song.cover;s.hidden=!c;if(c){s.textContent='';const cv=el('div','cv');cv.style.backgroundImage=`url("${c.url}")`;s.append(cv,el('div','t','صورة الأغنية'))}};paint();
-  $('#fP').onchange=async e=>{for(const f of e.target.files){if(cur.photos.length>=5){$('#eE').textContent='أقصى عدد 5 صور.';break}cur.photos.push({url:await shrink(f,720,.6),cap:''})}e.target.value='';paint()};
+  const paint=()=>{list($('#lP'),cur.photos);list($('#lV'),cur.videos);const s=$('#sP'),c=cur.song&&cur.song.cover;s.hidden=!c;if(c){s.textContent='';const cv=el('div','cv');cv.style.backgroundImage=`url("${c.url}")`;s.append(cv)}};paint();
+  $('#fP').onchange=async e=>{for(const f of e.target.files){if(cur.photos.length>=MAXP){$('#eE').textContent='أقصى عدد '+MAXP+' صور.';break}cur.photos.push({url:await shrink(f,600,.55),cap:''})}e.target.value='';paint()};
   $('#aV').onclick=()=>{const v=ytid($('#yV').value);if(!v){$('#eE').textContent='لينك اليوتيوب مش مظبوط.';return}$('#eE').textContent='';cur.videos.push({yt:v,cap:''});$('#yV').value='';paint()};
-  $('#fC').onchange=async e=>{const f=e.target.files[0];if(!f)return;cur.song=cur.song||{};cur.song.cover={url:await shrink(f,240,.7)};paint()};
+  $('#fC').onchange=async e=>{const f=e.target.files[0];if(!f)return;cur.song=cur.song||{};cur.song.cover={url:await shrink(f,300,.7)};paint()};
   $('#sv').onclick=async()=>{const E=$('#eE');if(!$('#eD').value){E.textContent='اكتب تاريخ أول يوم عشان العداد يشتغل.';return}
     const sy=$('#sY').value.trim(),sid=ytid(sy);if(sy&&!sid){E.textContent='لينك الأغنية مش مظبوط.';return}
     $('#sv').disabled=true;E.textContent='بنحفظ…';
-    try{cur.title=$('#eT').value||'حكايتنا';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;
+    try{cur.title=$('#eT').value||'Mevro';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;
       const pw=$('#eP').value;if(pw)cur.pw=await sha(pw);
       const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover;cur.song=(sn||sid||cov)?{name:sn||'أغنيتنا',yt:sid||null,cover:cov||null}:null;
-      const data={...cur,ownerUid:cur.ownerUid||auth.currentUser.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
-      if(JSON.stringify(data).length>900000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
-      await setDoc(doc(db,'gifts',cur.id),data);
+      const data={...cur,ownerUid:cur.ownerUid||u.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
+      if(JSON.stringify(data).length>950000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
+      const gr=doc(db,'gifts',cur.id);
+      if(fresh&&!isAdmin()){const b=writeBatch(db);b.set(gr,data);b.update(doc(db,'users',u.uid),{used:increment(1)});await b.commit();me.used++;fresh=false;cur.ownerUid=u.uid}
+      else{await setDoc(gr,data);fresh=false}
       E.textContent='';const l=link(cur.id);$('#done').innerHTML='<h2>اتحفظت 🎉</h2><p>ابعت اللينك ده لحبيبك:</p>';
-      const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('حكايتنا 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)
+      const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('Mevro 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)
     }catch(err){E.textContent='معرفناش نحفظ: '+(err&&err.code||'تأكد من إعدادات Firebase')}
     $('#sv').disabled=false};
 }
 
-/* ---------- admin ---------- */
+/* ---------- admin (hidden: #admin or #owner) ---------- */
 async function admin(){
-  app.innerHTML='<h2>لوحة الأدمن</h2><div id="ad"></div>';const ad=$('#ad');
-  if(!isAdmin()){ad.innerHTML='<label>الإيميل</label><input id="am" type="email"><label>الباسورد</label><input id="ap" type="password"><div class="err" id="ae"></div><button class="btn" id="ag">دخول</button>';
-    $('#ag').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#am').value,$('#ap').value);admin()}catch(e){$('#ae').textContent='بيانات الدخول غلط.'}};return}
-  const q=await getDocs(query(collection(db,'gifts'),orderBy('createdAt','desc')));
-  ad.innerHTML='<p id="ac"></p><div class="grid" id="al"></div><button class="btn alt" id="ao">تسجيل خروج</button>';$('#ac').textContent='عدد الهدايا: '+q.size;
-  q.forEach(d=>{const g=d.data(),t=T[g.theme]||T.lavender,c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn">فتح</a><a class="btn alt">تعديل</a><button class="btn alt cp">نسخ اللينك</button><button class="btn alt dl">حذف</button></div>';
-    const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent=(g.n1||'؟')+' 💕 '+(g.n2||'؟');
-    const [o,e]=c.querySelectorAll('a');o.href='#g/'+d.id;e.href='#e/'+d.id;
-    c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(d.id));ev.target.textContent='اتنسخ ✓'};
-    const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}
-      await deleteDoc(doc(db,'gifts',d.id));admin()};
-    $('#al').appendChild(c)});
-  $('#ao').onclick=async()=>{await signOut(auth);await signInAnonymously(auth);admin()}
+  app.innerHTML='<h2>Admin</h2><div id="ad"></div>';const ad=$('#ad');
+  if(!isAdmin()){ad.innerHTML='<label>الإيميل</label><input id="am" type="email" dir="ltr"><label>الباسورد</label><input id="ap" type="password" dir="ltr"><div class="err" id="ae"></div><button class="btn" id="ag">دخول</button>';
+    $('#ag').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#am').value,$('#ap').value)}catch(e){$('#ae').textContent='بيانات الدخول غلط.'}};return}
+  let U,O,G;try{[U,O,G]=await Promise.all([getDocs(collection(db,'users')),getDocs(query(collection(db,'orders'),orderBy('createdAt','desc'))),getDocs(query(collection(db,'gifts'),orderBy('createdAt','desc')))])}catch(e){ad.textContent='مقدرناش نحمّل البيانات: '+(e.code||'');return}
+  const users=U.docs.map(d=>({id:d.id,...d.data()})),orders=O.docs.map(d=>({id:d.id,...d.data()})),pend=orders.filter(o=>o.status==='pending');
+  const rev=orders.filter(o=>o.status==='active').reduce((a,o)=>a+(o.amount||0),0);
+  ad.innerHTML='<div class="stats"></div><h2>طلبات الاشتراك</h2><div class="grid" id="od"></div><h2>الأعضاء</h2><div class="grid" id="us"></div><h2>الهدايا</h2><div class="grid" id="gf"></div><button class="btn alt" id="ao">تسجيل خروج</button>';
+  [['الأعضاء',users.length],['المشتركين',users.filter(u=>u.quota>0).length],['طلبات منتظرة',pend.length],['الهدايا',G.size],['الإيرادات (جنيه)',rev]].forEach(([l,v])=>{const s=el('div','stat');s.append(el('b','',v),el('span','',l));ad.querySelector('.stats').appendChild(s)});
+  const two=(b,txt,fn)=>{b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.dataset.t=b.textContent;b.textContent=txt;return}await fn();admin()}};
+  const btn=(c,t,fn)=>{const b=el('button','btn alt',t);b.type='button';b.onclick=async()=>{await fn();admin()};c.appendChild(b);return b};
+  pend.forEach(o=>{const p=PLANS[o.plan]||{n:o.plan,d:0},c=el('div','card'),b=el('div','b');
+    [(o.name||o.email||o.phone||o.uid),p.n+' - '+o.amount+' جنيه','محوّل من: '+o.senderPhone].forEach(x=>b.appendChild(el('div','',x)));
+    btn(b,'تفعيل',async()=>{const w=writeBatch(db);w.update(doc(db,'orders',o.id),{status:'active',activatedAt:Date.now()});w.update(doc(db,'users',o.uid),{quota:increment(p.d),plan:o.plan,pending:null});await w.commit()}).classList.remove('alt');
+    btn(b,'رفض',async()=>{const w=writeBatch(db);w.update(doc(db,'orders',o.id),{status:'rejected'});w.update(doc(db,'users',o.uid),{pending:null});await w.commit()});c.appendChild(b);$('#od').appendChild(c)});
+  if(!pend.length)$('#od').appendChild(el('p','note','مفيش طلبات منتظرة.'));
+  users.forEach(u=>{const c=el('div','card'),b=el('div','b');
+    [(u.name||u.email||u.phone||u.id.slice(0,8)),(u.email||u.phone||''),'الباقة: '+(u.plan?PLANS[u.plan]?.n||u.plan:'مفيش')+' ('+u.used+'/'+u.quota+')'+(u.disabled?' - موقوف':'')].forEach(x=>b.appendChild(el('div','',x)));
+    const sel=document.createElement('select');Object.entries(PLANS).forEach(([k,p])=>{const o=document.createElement('option');o.value=k;o.textContent=p.n;sel.appendChild(o)});b.appendChild(sel);
+    btn(b,'تفعيل باقة',()=>updateDoc(doc(db,'users',u.id),{quota:increment(PLANS[sel.value].d),plan:sel.value,pending:null}));
+    btn(b,'إلغاء الباقة',()=>updateDoc(doc(db,'users',u.id),{quota:0,plan:null}));
+    btn(b,u.disabled?'تفعيل الحساب':'إيقاف الحساب',()=>updateDoc(doc(db,'users',u.id),{disabled:!u.disabled}));
+    const dl=el('button','btn alt','حذف');dl.type='button';two(dl,'متأكد؟ اضغط تاني',async()=>{for(const g of G.docs)if(g.data().ownerUid===u.id)await deleteDoc(g.ref);await deleteDoc(doc(db,'users',u.id))});b.appendChild(dl);c.appendChild(b);$('#us').appendChild(c)});
+  G.forEach(d=>$('#gf').appendChild(gcard(d.id,d.data(),true)));
+  $('#ao').onclick=async()=>{await signOut(auth);location.hash=''}
 }
 
 /* ---------- router ---------- */
 function route(){clean();window.scrollTo(0,0);const h=location.hash.slice(1),p=h.split('/');
-  if(p[0]==='g'&&p[1])viewGift(p[1]);else if(p[0]==='e'&&p[1])edit(p[1],p[2]||'lavender');else if(h==='admin')admin();else home()}
-(async()=>{
-  try{
-    const fb=initializeApp(CFG);auth=getAuth(fb);db=getFirestore(fb);
-    await new Promise(r=>{const u=onAuthStateChanged(auth,()=>{u();r()})});
-    if(!auth.currentUser)await signInAnonymously(auth);
-    addEventListener('hashchange',route);route();
-  }catch(e){
-    const c=e&&e.code||'',m={'auth/operation-not-allowed':'فعّل Anonymous في Authentication > Sign-in method.','auth/unauthorized-domain':'ضيف دومين الموقع في Authentication > Settings > Authorized domains.','auth/invalid-api-key':'مفتاح Firebase في index.html غلط.'};
-    app.innerHTML='<h2>حصلت مشكلة في تشغيل الموقع</h2><p></p><p dir="ltr" style="opacity:.7"></p>';
-    app.querySelectorAll('p')[0].textContent=m[c]||'راجع إعدادات Firebase.';app.querySelectorAll('p')[1].textContent=c||String(e);
-  }
-})();
+  if(p[0]==='g'&&p[1])viewGift(p[1]);
+  else if(p[0]==='e'&&p[1])edit(p[1],p[2]||'lavender');
+  else if(h==='admin'||h==='owner')admin();
+  else if(h==='login'){if(auth.currentUser){const n=afterLogin;afterLogin='';location.hash=n||''}else loginView()}
+  else if(h==='sub')subView();
+  else home()}
+setTimeout(()=>{const s=$('#splash');s&&s.remove()},3000);
+try{
+  const fb=initializeApp(CFG);auth=getAuth(fb);db=getFirestore(fb);
+  addEventListener('hashchange',route);
+  onAuthStateChanged(auth,async()=>{try{await loadMe()}catch(e){me=null}renderNav();route()});
+}catch(e){
+  const c=e&&e.code||'';app.innerHTML='<h2>حصلت مشكلة في تشغيل الموقع</h2><p>راجع إعدادات Firebase.</p><p dir="ltr" style="opacity:.7"></p>';app.querySelector('p+p').textContent=c||String(e)
+}
 </script>
 </body>
 </html>
