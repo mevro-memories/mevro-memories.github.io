@@ -78,24 +78,34 @@ select{width:100%;font:inherit;padding:8px;border-radius:12px;border:2px solid v
 @keyframes szoom{from{transform:scale(.55);opacity:0}25%{opacity:1}to{transform:scale(1.18)}}
 @keyframes sfade{0%,78%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
+#menu{display:grid;gap:8px;margin:0 0 14px}#menu a{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;font-weight:900}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div id="splash"><div class="lg" dir="ltr">MEVRO</div></div>
-<nav><a class="logo" href="#" dir="ltr">Mevro💌</a><a class="btn alt" id="nv" href="#login">دخول</a></nav>
+<nav><span style="display:flex;gap:10px;align-items:center"><button class="btn alt" id="mb" type="button" aria-label="الأقسام" aria-expanded="false">☰</button><a class="logo" href="#" dir="ltr">Mevro💌</a></span><span><a class="btn alt" id="nv2" href="#account" hidden>حسابي</a> <a class="btn alt" id="nv" href="#login">دخول</a></span></nav>
+<div id="menu" hidden></div>
 <main id="app"></main>
+<footer class="note" style="text-align:center;padding:30px 0 10px"><a href="privacy-policy.html">سياسة الخصوصية</a> · <a href="data-deletion.html">حذف البيانات</a></footer>
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,RecaptchaVerifier,signInWithPhoneNumber,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signOut,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,OAuthProvider,RecaptchaVerifier,signInWithPhoneNumber,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,linkWithPopup,unlink,updatePassword,reauthenticateWithPopup,reauthenticateWithCredential,EmailAuthProvider,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,query,orderBy,where,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ====== الإعدادات ====== */
 const CFG={apiKey:"AIzaSyBUVzQj3jHJRrdu5OUjPP4hXwkBPYxOH2o",authDomain:"hekayetna-1e268.firebaseapp.com",projectId:"hekayetna-1e268",storageBucket:"hekayetna-1e268.firebasestorage.app",messagingSenderId:"770898713049",appId:"1:770898713049:web:694bd111e40caa099ee1c8"};
 const ADMIN_EMAIL="yousef1abdo2@gmail.com",WA="201062250102",PAY="01062250102";
 const LOGIN={google:true,facebook:true,apple:false,phone:false}; // apple محتاج حساب Apple Developer مدفوع؛ خليه false لحد ما تجهزه
-const PLANS={p1:{n:'باقة ديزاين',d:1,p:10},p2:{n:'باقة ديزاينين',d:2,p:15},p5:{n:'باقة 5 ديزاينات',d:5,p:30}};
+const CATS={Love:['حب','Love'],Birthdays:['أعياد الميلاد','Birthdays'],NewYear:['رأس السنة','New Year'],WeddingInvitations:['دعوة زفاف','Wedding Invitations']};
+const CCOL={Love:'#FFD1DC',Birthdays:'#FFE9B8',NewYear:'#E5D9FF',WeddingInvitations:'#F5E6C4'};
+const DES={lavender:'Love',creamy:'Love',snow:'Love',burgundy:'Love',green:'Love'}; // تصميمات كل قسم
+const T3=[{n:1,p:60},{n:2,p:100},{n:3,p:180}];
+let PRICES={Love:T3,Birthdays:T3,NewYear:T3,WeddingInvitations:[{n:1,p:200},{n:3,p:400}]};
+const LEG={p1:1,p2:2,p5:5};
+const lab=(k,n)=>k==='WeddingInvitations'?(n===1?'دعوة واحدة':n+' دعوات'):(n===1?'تصميم واحد':n===2?'تصميمان':n+' تصميمات');
+const left=k=>me?Math.max(0,(me['q_'+k]||0)-(me['u_'+k]||0)+(k==='Love'?(me.quota||0)-(me.used||0):0)):0;
 const MAXP=10;
 /* ======================= */
 
@@ -105,19 +115,20 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const rid=()=>Math.random().toString(36).slice(2,10);
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let timer,roses,auth,db,me=null,afterLogin='',rv=null;
+let timer,roses,auth,db,me=null,afterLogin='',rv=null,note='';
 const clean=()=>{clearInterval(timer);roses&&roses.remove();roses=null};
 const link=id=>location.origin+location.pathname+'#g/'+id;
 const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
 const isAdmin=()=>{const u=auth.currentUser;return !!u&&u.email===ADMIN_EMAIL&&u.providerData.some(p=>p.providerId==='password')};
-const can=()=>!!me&&!me.disabled&&me.quota>me.used;
+const can=k=>!!me&&!me.disabled&&left(k)>0;
 const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
 const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block;border-radius:12px';return f};
-const fail=(c)=>({'auth/operation-not-allowed':'الطريقة دي لسه مش متفعلة.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/invalid-phone-number':'رقم الموبايل مش مظبوط.','auth/invalid-verification-code':'الكود غلط.','auth/too-many-requests':'محاولات كتير، جرب بعد شوية.','auth/popup-blocked':'المتصفح قفل النافذة، اسمح بيها وجرب تاني.'}[c]??('حصلت مشكلة: '+c));
+const ERR={'auth/operation-not-allowed':'الطريقة دي لسه مش متفعلة.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'المتصفح قفل النافذة، اسمح بيها وجرب تاني.','auth/invalid-phone-number':'رقم الموبايل مش مظبوط.','auth/invalid-verification-code':'الكود غلط.','auth/too-many-requests':'محاولات كتير، جرب بعد شوية.','auth/invalid-email':'الإيميل مش مظبوط.','auth/missing-password':'اكتب الباسورد.','auth/invalid-credential':'الإيميل أو الباسورد غلط.','auth/wrong-password':'الباسورد غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.','auth/email-already-in-use':'الإيميل ده مسجل قبل كده، ادخل بيه أو استعمل نسيت الباسورد.','auth/weak-password':'الباسورد ضعيف، لازم 6 حروف على الأقل.','auth/account-exists-with-different-credential':'الإيميل ده مسجل بطريقة دخول تانية. ادخل بيها وبعدين اربط الطريقة الجديدة من إعدادات الحساب.','auth/requires-recent-login':'لأمان حسابك سجّل دخول تاني وجرب.','auth/credential-already-in-use':'الحساب ده مربوط بمستخدم تاني.','auth/network-request-failed':'مشكلة في النت.','permission-denied':'مش مسموحلك بالعملية دي.'};
+const fail=c=>ERR[c]??('حصلت مشكلة: '+c);
 
 async function loadMe(){const u=auth.currentUser;me=null;if(!u||isAdmin())return;const r=doc(db,'users',u.uid);let s=await getDoc(r);
-  if(!s.exists()){await setDoc(r,{name:u.displayName||'',email:u.email||'',phone:u.phoneNumber||'',quota:0,used:0,disabled:false,plan:null,pending:null,createdAt:Date.now()});s=await getDoc(r)}me=s.data()}
-function renderNav(){const n=$('#nv');if(auth.currentUser){n.textContent='خروج';n.href='#';n.onclick=async e=>{e.preventDefault();await signOut(auth);location.hash=''}}else{n.textContent='دخول';n.href='#login';n.onclick=null}}
+  if(!s.exists()){await setDoc(r,{name:u.displayName||'',email:u.email||'',phone:u.phoneNumber||'',photo:u.photoURL||'',birth:'',quota:0,used:0,disabled:false,plan:null,pending:null,createdAt:Date.now()});s=await getDoc(r)}me=s.data()}
+function renderNav(){$('#nv2').hidden=!auth.currentUser||isAdmin();const n=$('#nv');if(auth.currentUser){n.textContent='خروج';n.href='#';n.onclick=async e=>{e.preventDefault();await signOut(auth);location.hash=''}}else{n.textContent='دخول';n.href='#login';n.onclick=null}}
 
 /* ---------- cards ---------- */
 function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
@@ -130,47 +141,60 @@ function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
 
 /* ---------- home ---------- */
 function home(){
-  const st=me?(me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':me.quota?`<p class="note">باقيلك ${Math.max(0,me.quota-me.used)} من ${me.quota} ديزاين.</p>`:''):'';
-  app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p><div class="free">الباقات بتبدأ من 10 جنيه</div>${st}<div class="row"><a class="btn" href="#sub">اشترك</a></div><h2>الديزاينات</h2><div class="grid" id="shop"></div><div id="mine"></div><p>محتاج مساعدة؟</p><div class="row"><a class="btn alt" target="_blank" rel="noopener" href="${wa('محتاج مساعدة في Mevro')}">كلمنا على واتساب</a></div>`;
-  Object.entries(T).forEach(([k,t])=>{const c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn"></a></div>';
-    const p=c.querySelector('.pic');p.style.background=t[2];p.textContent=t[1];c.querySelector('b').textContent='ديزاين '+t[0];
-    const a=c.querySelector('a');a.textContent=can()?'اعمل هديتك بالديزاين ده':'اشترك';a.href=can()?'#e/new/'+k:'#sub';$('#shop').appendChild(c)});
+  const bal=me?Object.keys(CATS).filter(k=>left(k)).map(k=>CATS[k][0]+' '+left(k)).join(' · '):'';
+  const st=me&&me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':bal?`<p class="note">رصيدك: ${bal}</p>`:'';
+  app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p>${st}<h2>الأقسام</h2><div class="grid" id="shop"></div><div id="mine"></div><p>محتاج مساعدة؟</p><div class="row"><a class="btn alt" target="_blank" rel="noopener" href="${wa('محتاج مساعدة في Mevro')}">كلمنا على واتساب</a></div>`;
+  if(note){app.insertAdjacentHTML('afterbegin','<div class="free">'+note+'</div>');note=''}
+  Object.keys(CATS).forEach(k=>{const c=el('div','card'),pr=(PRICES[k]||[]).map(x=>x.p);c.innerHTML='<div class="pic"></div><div class="b"><b></b><span></span><a class="btn">افتح القسم</a></div>';
+    const p=c.querySelector('.pic');p.style.background=CCOL[k];p.style.color='#4A1B33';p.style.fontWeight='900';p.style.fontSize='22px';p.textContent=CATS[k][0];
+    c.querySelector('b').textContent=CATS[k][0];c.querySelector('span').textContent=pr.length?'بتبدأ من '+Math.min(...pr)+' جنيه':'';c.querySelector('a').href='#c/'+k;$('#shop').appendChild(c)});
   const u=auth.currentUser;if(u&&!isAdmin())getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{const m=$('#mine');if(!m||!q.size)return;m.innerHTML='<h2>هدايتك</h2><div class="grid"></div>';q.forEach(d=>m.querySelector('.grid').appendChild(gcard(d.id,d.data(),false)))}).catch(()=>{})
 }
 
 /* ---------- login ---------- */
 function loginView(){
   if(rv){try{rv.clear()}catch(e){}rv=null}
-  app.innerHTML='<h2>سجّل دخول</h2><p class="lead">سجّل الأول عشان تشترك وتعمل هديتك.</p><div id="lb"></div><div id="lp" hidden><label>رقم الموبايل</label><input id="pn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><button class="btn lbtn" id="ps" type="button">ابعت الكود</button><div id="pc" hidden><label>الكود اللي جالك</label><input id="pk" inputmode="numeric" dir="ltr"><button class="btn lbtn" id="pg" type="button">تأكيد</button></div></div><div class="err" id="le"></div><div id="rc"></div>';
+  app.innerHTML='<h2>سجّل دخول</h2><p class="lead">سجّل الأول عشان تشترك وتعمل هديتك.</p><div id="lb"></div><div id="lp" hidden><label>رقم الموبايل</label><input id="pn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><button class="btn lbtn" id="ps" type="button">ابعت الكود</button><div id="pc" hidden><label>الكود اللي جالك</label><input id="pk" inputmode="numeric" dir="ltr"><button class="btn lbtn" id="pg" type="button">تأكيد</button></div></div><div id="em" hidden><label>الإيميل</label><input id="ee" type="email" dir="ltr"><label>الباسورد</label><input id="ew" type="password" dir="ltr"><button class="btn lbtn" id="ei" type="button">دخول</button><button class="btn alt lbtn" id="ec" type="button">إنشاء حساب جديد</button><button class="btn alt lbtn" id="ef" type="button">نسيت الباسورد؟</button></div><div class="err" id="le"></div><div id="rc"></div>';
   const E=$('#le'),done=()=>{},run=async p=>{try{await signInWithPopup(auth,p)}catch(e){E.textContent=fail(e.code)}};
   const add=(t,f)=>{const b=el('button','btn alt lbtn',t);b.type='button';b.onclick=f;$('#lb').appendChild(b)};
   if(LOGIN.google)add('المتابعة بحساب Google',()=>run(new GoogleAuthProvider()));
   if(LOGIN.facebook)add('المتابعة بحساب Facebook',()=>run(new FacebookAuthProvider()));
   if(LOGIN.apple)add('المتابعة بحساب Apple / iCloud',()=>run(new OAuthProvider('apple.com')));
+  add('المتابعة بالإيميل والباسورد',()=>{$('#em').hidden=false});
   if(LOGIN.phone)add('المتابعة برقم الموبايل',()=>{$('#lp').hidden=false});
   let conf;
+  const r2=async f=>{E.textContent='';try{await f()}catch(e){E.textContent=fail(e.code)}};
+  $('#ei').onclick=()=>r2(()=>signInWithEmailAndPassword(auth,$('#ee').value.trim(),$('#ew').value));
+  $('#ec').onclick=()=>r2(()=>createUserWithEmailAndPassword(auth,$('#ee').value.trim(),$('#ew').value));
+  $('#ef').onclick=()=>r2(async()=>{const m=$('#ee').value.trim();if(!m){E.textContent='اكتب الإيميل الأول.';return}await sendPasswordResetEmail(auth,m);E.textContent='بعتنالك لينك تغيير الباسورد على إيميلك.'});
   $('#ps').onclick=async()=>{E.textContent='';let n=$('#pn').value.replace(/[\s-]/g,'');if(n.startsWith('01'))n='+2'+n;else if(n.startsWith('20'))n='+'+n;
     try{rv=rv||new RecaptchaVerifier(auth,'rc',{size:'invisible'});conf=await signInWithPhoneNumber(auth,n,rv);$('#pc').hidden=false}catch(e){E.textContent=fail(e.code);try{rv.clear()}catch(x){}rv=null}};
   $('#pg').onclick=async()=>{try{await conf.confirm($('#pk').value.trim())}catch(e){E.textContent=fail(e.code)}}
 }
 
-/* ---------- subscribe ---------- */
-function subView(){
-  if(!auth.currentUser){afterLogin='#sub';location.hash='#login';return}
-  if(isAdmin()){app.innerHTML='<h2>انت الأدمن 👑</h2><p>الباقات للعملاء بس.</p>';return}
-  if(!me){app.innerHTML='<h2>مقدرناش نحمّل حسابك.</h2><p>تأكد من إعدادات Firebase وحدّث الصفحة.</p>';return}
-  app.innerHTML='<h2>اختار باقتك</h2><p class="lead">كل ديزاين بتعمل بيه هدية بحد أقصى '+MAXP+' صور وفيديوهات وأغنية.</p>'+(me.pending?'<p class="note">عندك طلب قيد المراجعة.</p>':'')+'<div class="grid" id="pl"></div>';
-  Object.entries(PLANS).forEach(([k,p])=>{const c=el('div','card');c.innerHTML='<div class="pic" style="background:var(--soft)"></div><div class="b"><b></b><span></span><button class="btn">اشتراك</button></div>';
-    c.querySelector('.pic').textContent=p.p+' جنيه';c.querySelector('.pic').style.fontWeight='900';c.querySelector('b').textContent=p.n;c.querySelector('span').textContent=p.d+(p.d===1?' ديزاين':' ديزاينات');
-    c.querySelector('button').onclick=()=>payView(k);$('#pl').appendChild(c)})
+/* ---------- categories & purchase ---------- */
+function catView(k){
+  if(!CATS[k]){location.hash='';return}
+  const ds=Object.keys(DES).filter(d=>DES[d]===k),pr=PRICES[k]||[];
+  app.innerHTML=`<h2>${CATS[k][0]}</h2><h2 style="font-size:20px;color:var(--pink)">التصميمات</h2><div class="grid" id="ds"></div><h2 style="font-size:20px;color:var(--pink)">الأسعار</h2><div class="chips row" id="pr"></div><div class="free" id="tot" hidden></div><div id="pb"></div>`;
+  if(!ds.length)$('#ds').outerHTML='<p class="note">تصميمات القسم ده بتتضاف قريبًا.</p>';
+  ds.forEach(d=>{const t=T[d],c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn"></a></div>';
+    const p=c.querySelector('.pic');p.style.background=t[2];p.style.color=t[3];p.style.fontWeight='900';p.textContent=t[0];c.querySelector('b').textContent='تصميم '+t[0];
+    const a=c.querySelector('a'),ok=left(k)>0;a.textContent=ok?'اعمل هديتك بالتصميم ده':'اختار باقة الأول';a.href=ok?'#e/new/'+d:'#c/'+k;
+    if(!ok)a.onclick=e=>{e.preventDefault();$('#pr').scrollIntoView({behavior:'smooth'})};$('#ds').appendChild(c)});
+  pr.forEach(({n,p})=>{const b=el('button','',lab(k,n)+' — '+p+' جنيه');b.type='button';
+    b.onclick=()=>{[...$('#pr').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const t=$('#tot');t.hidden=false;t.textContent='الإجمالي: '+p+' جنيه';
+      const s=$('#pb');s.textContent='';const g=el('button','btn','اشتراك');g.type='button';g.onclick=()=>payView(k,n,p);s.appendChild(g)};$('#pr').appendChild(b)})
 }
-function payView(k){const p=PLANS[k];
-  app.innerHTML=`<h2>${p.n}</h2><p class="lead">حوّل <b>${p.p} جنيه</b> على فودافون كاش:</p><div class="row"><input id="pnum" readonly dir="ltr" style="flex:1" value="${PAY}"><button class="btn alt" id="pcp" type="button">نسخ</button></div><label>رقم الموبايل اللي حولت منه</label><input id="sn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><div class="err" id="pe"></div><button class="btn" id="pd" type="button">اشتراك، حوّلت</button><div id="po"></div>`;
+function payView(k,n,p){
+  if(!auth.currentUser){afterLogin=location.hash;location.hash='#login';return}
+  if(isAdmin()||!me){app.innerHTML='<h2>مينفع تشتري بالحساب ده.</h2>';return}
+  app.innerHTML=`<h2>${CATS[k][0]} - ${lab(k,n)}</h2><p class="lead">الإجمالي <b>${p} جنيه</b>. حوّل المبلغ على فودافون كاش:</p><div class="row"><input id="pnum" readonly dir="ltr" style="flex:1" value="${PAY}"><button class="btn alt" id="pcp" type="button">نسخ</button></div><label>رقم الموبايل اللي حولت منه</label><input id="sn" type="tel" dir="ltr" placeholder="01XXXXXXXXX"><div class="err" id="pe"></div><button class="btn" id="pd" type="button">اشتراك، حوّلت</button><div id="po"></div>`;
   $('#pcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAY);$('#pcp').textContent='اتنسخ ✓'};
   $('#pd').onclick=async()=>{const s=$('#sn').value.trim();if(s.length<10){$('#pe').textContent='اكتب رقم الموبايل اللي حولت منه.';return}
-    $('#pd').disabled=true;try{const u=auth.currentUser;await setDoc(doc(db,'orders',rid()),{uid:u.uid,plan:k,amount:p.p,senderPhone:s,name:me.name||'',email:me.email||'',phone:me.phone||'',status:'pending',createdAt:Date.now()});await updateDoc(doc(db,'users',u.uid),{pending:k});me.pending=k;
+    const pd=$('#pd');pd.disabled=true;try{const u=auth.currentUser;await setDoc(doc(db,'orders',rid()),{uid:u.uid,catKey:k,category:CATS[k][1],count:n,amount:p,senderPhone:s,name:me.name||'',email:me.email||'',phone:me.phone||'',status:'pending',createdAt:Date.now()});await updateDoc(doc(db,'users',u.uid),{pending:k});me.pending=k;
       $('#pe').textContent='';$('#po').innerHTML='<h2>وصلنا طلبك ✅</h2><p>الاشتراك بيتفعل أول ما نتأكد من التحويل. تقدر تبعتلنا صورة التحويل على واتساب لو حابب.</p>';
-      const a=el('a','btn alt','ابعت صورة التحويل');a.href=wa(`حولت ${p.p} جنيه لباقة ${p.n} من رقم ${s}`);a.target='_blank';a.rel='noopener';$('#po').appendChild(a)}catch(e){$('#pe').textContent='معرفناش نسجل الطلب: '+(e.code||'')}$('#pd').disabled=false}
+      const a=el('a','btn alt','ابعت صورة التحويل');a.href=wa(`حولت ${p} جنيه لقسم ${CATS[k][0]} (${lab(k,n)}) من رقم ${s}`);a.target='_blank';a.rel='noopener';$('#po').appendChild(a)}catch(e){$('#pe').textContent='معرفناش نسجل الطلب: '+(e.code||'')}pd.disabled=false}
 }
 
 /* ---------- boards ---------- */
@@ -208,10 +232,10 @@ async function viewGift(id){
 async function edit(id,theme){
   const u=auth.currentUser;if(!u){afterLogin=location.hash;location.hash='#login';return}
   let cur,fresh=id==='new';
-  if(fresh){if(!isAdmin()&&!can()){location.hash='#sub';return}cur={id:rid(),theme,title:'Mevro',n1:'',n2:'',metAt:'',msg:'',pw:'',photos:[],videos:[],song:null}}
+  if(fresh){const ck=DES[theme]||'Love';if(!isAdmin()&&!can(ck)){location.hash='#c/'+ck;return}cur={id:rid(),catKey:ck,category:CATS[ck][1],theme,title:'Mevro',n1:'',n2:'',metAt:'',msg:'',pw:'',photos:[],videos:[],song:null}}
   else{try{const s=await getDoc(doc(db,'gifts',id));if(!s.exists()){app.innerHTML='<h2>الهدية مش موجودة.</h2>';return}cur=s.data();cur.id=id;cur.photos=cur.photos||[];cur.videos=cur.videos||[]}catch(e){app.innerHTML='<h2>حصلت مشكلة في التحميل.</h2>';return}
     if(!isAdmin()&&cur.ownerUid!==u.uid){app.innerHTML='<h2>مش تقدر تعدل الهدية دي.</h2>';return}}
-  app.innerHTML=`<h2>عدّل هديتك</h2><label>الديزاين</label><div class="chips row" id="chips"></div><label>عنوان الهدية</label><input id="eT" maxlength="60"><label>اسمك</label><input id="e1" maxlength="30"><label>اسم حبيبك</label><input id="e2" maxlength="30"><label>أول يوم عرفتوا بعض فيه</label><input id="eD" type="datetime-local"><label>رسالتك</label><textarea id="eM" maxlength="2000"></textarea>
+  app.innerHTML=`<h2>عدّل هديتك</h2><label>التصميم</label><div class="chips row" id="chips"></div><label>عنوان الهدية</label><input id="eT" maxlength="60"><label>اسمك</label><input id="e1" maxlength="30"><label>اسم حبيبك</label><input id="e2" maxlength="30"><label>أول يوم عرفتوا بعض فيه</label><input id="eD" type="datetime-local"><label>رسالتك</label><textarea id="eM" maxlength="2000"></textarea>
   <label>صوركم (لحد ${MAXP} صور، كل صورة ليها حكاية)</label><input id="fP" type="file" accept="image/*" multiple><div class="stack" id="lP"></div>
   <label>فيديوهاتكم (حط لينك يوتيوب Unlisted، وكل فيديو ليه حكاية)</label><div class="row"><input id="yV" placeholder="لينك يوتيوب" style="flex:1"><button class="btn alt" id="aV" type="button">إضافة</button></div><div class="stack" id="lV"></div>
   <label>اسم الأغنية</label><input id="sN" maxlength="60"><label>لينك الأغنية (يوتيوب)</label><input id="sY" placeholder="لينك يوتيوب"><label>صورة الأغنية (اختياري)</label><input id="fC" type="file" accept="image/*"><div class="song" id="sP" hidden></div>
@@ -236,7 +260,7 @@ async function edit(id,theme){
       const data={...cur,ownerUid:cur.ownerUid||u.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
       if(JSON.stringify(data).length>950000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
       const gr=doc(db,'gifts',cur.id);
-      if(fresh&&!isAdmin()){const b=writeBatch(db);b.set(gr,data);b.update(doc(db,'users',u.uid),{used:increment(1)});await b.commit();me.used++;fresh=false;cur.ownerUid=u.uid}
+      if(fresh&&!isAdmin()){const b=writeBatch(db);b.set(gr,data);b.update(doc(db,'users',u.uid),{['u_'+cur.catKey]:increment(1)});await b.commit();me['u_'+cur.catKey]=(me['u_'+cur.catKey]||0)+1;fresh=false;cur.ownerUid=u.uid}
       else{await setDoc(gr,data);fresh=false}
       E.textContent='';const l=link(cur.id);$('#done').innerHTML='<h2>اتحفظت 🎉</h2><p>ابعت اللينك ده لحبيبك:</p>';
       const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('Mevro 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)
@@ -252,39 +276,80 @@ async function admin(){
   let U,O,G;try{[U,O,G]=await Promise.all([getDocs(collection(db,'users')),getDocs(query(collection(db,'orders'),orderBy('createdAt','desc'))),getDocs(query(collection(db,'gifts'),orderBy('createdAt','desc')))])}catch(e){ad.textContent='مقدرناش نحمّل البيانات: '+(e.code||'');return}
   const users=U.docs.map(d=>({id:d.id,...d.data()})),orders=O.docs.map(d=>({id:d.id,...d.data()})),pend=orders.filter(o=>o.status==='pending');
   const rev=orders.filter(o=>o.status==='active').reduce((a,o)=>a+(o.amount||0),0);
-  ad.innerHTML='<div class="stats"></div><h2>طلبات الاشتراك</h2><div class="grid" id="od"></div><h2>الأعضاء</h2><div class="grid" id="us"></div><h2>الهدايا</h2><div class="grid" id="gf"></div><button class="btn alt" id="ao">تسجيل خروج</button>';
-  [['الأعضاء',users.length],['المشتركين',users.filter(u=>u.quota>0).length],['طلبات منتظرة',pend.length],['الهدايا',G.size],['الإيرادات (جنيه)',rev]].forEach(([l,v])=>{const s=el('div','stat');s.append(el('b','',v),el('span','',l));ad.querySelector('.stats').appendChild(s)});
+  ad.innerHTML='<div class="stats"></div><h2>طلبات الاشتراك</h2><div class="grid" id="od"></div><h2>الأعضاء</h2><div class="grid" id="us"></div><h2>الأسعار</h2><div id="pe2"></div><h2>الهدايا</h2><div class="grid" id="gf"></div><button class="btn alt" id="ao">تسجيل خروج</button>';
+  [['الأعضاء',users.length],['المشتركين',users.filter(u=>u.quota>0||Object.keys(CATS).some(k=>u['q_'+k]>0)).length],['طلبات منتظرة',pend.length],['الهدايا',G.size],['الإيرادات (جنيه)',rev]].forEach(([l,v])=>{const s=el('div','stat');s.append(el('b','',v),el('span','',l));ad.querySelector('.stats').appendChild(s)});
   const two=(b,txt,fn)=>{b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.dataset.t=b.textContent;b.textContent=txt;return}await fn();admin()}};
   const btn=(c,t,fn)=>{const b=el('button','btn alt',t);b.type='button';b.onclick=async()=>{await fn();admin()};c.appendChild(b);return b};
-  pend.forEach(o=>{const p=PLANS[o.plan]||{n:o.plan,d:0},c=el('div','card'),b=el('div','b');
-    [(o.name||o.email||o.phone||o.uid),p.n+' - '+o.amount+' جنيه','محوّل من: '+o.senderPhone].forEach(x=>b.appendChild(el('div','',x)));
-    btn(b,'تفعيل',async()=>{const w=writeBatch(db);w.update(doc(db,'orders',o.id),{status:'active',activatedAt:Date.now()});w.update(doc(db,'users',o.uid),{quota:increment(p.d),plan:o.plan,pending:null});await w.commit()}).classList.remove('alt');
+  pend.forEach(o=>{const k=o.catKey||'Love',n=o.count||LEG[o.plan]||0,c=el('div','card'),b=el('div','b');
+    [(o.name||o.email||o.phone||o.uid),(CATS[k]?CATS[k][0]:k)+' - '+n+' - '+o.amount+' جنيه','محوّل من: '+o.senderPhone].forEach(x=>b.appendChild(el('div','',x)));
+    btn(b,'تفعيل',async()=>{const w=writeBatch(db);w.update(doc(db,'orders',o.id),{status:'active',activatedAt:Date.now()});w.update(doc(db,'users',o.uid),{['q_'+k]:increment(n),pending:null});await w.commit()}).classList.remove('alt');
     btn(b,'رفض',async()=>{const w=writeBatch(db);w.update(doc(db,'orders',o.id),{status:'rejected'});w.update(doc(db,'users',o.uid),{pending:null});await w.commit()});c.appendChild(b);$('#od').appendChild(c)});
   if(!pend.length)$('#od').appendChild(el('p','note','مفيش طلبات منتظرة.'));
   users.forEach(u=>{const c=el('div','card'),b=el('div','b');
-    [(u.name||u.email||u.phone||u.id.slice(0,8)),(u.email||u.phone||''),'الباقة: '+(u.plan?PLANS[u.plan]?.n||u.plan:'مفيش')+' ('+u.used+'/'+u.quota+')'+(u.disabled?' - موقوف':'')].forEach(x=>b.appendChild(el('div','',x)));
-    const sel=document.createElement('select');Object.entries(PLANS).forEach(([k,p])=>{const o=document.createElement('option');o.value=k;o.textContent=p.n;sel.appendChild(o)});b.appendChild(sel);
-    btn(b,'تفعيل باقة',()=>updateDoc(doc(db,'users',u.id),{quota:increment(PLANS[sel.value].d),plan:sel.value,pending:null}));
-    btn(b,'إلغاء الباقة',()=>updateDoc(doc(db,'users',u.id),{quota:0,plan:null}));
+    [(u.name||u.email||u.phone||u.id.slice(0,8)),(u.email||u.phone||''),Object.keys(CATS).map(k=>CATS[k][0]+' '+(u['u_'+k]||0)+'/'+(u['q_'+k]||0)).join(' · ')+(u.quota?' · قديم '+(u.used||0)+'/'+u.quota:'')+(u.disabled?' - موقوف':'')].forEach(x=>b.appendChild(el('div','',x)));
+    const sel=document.createElement('select');Object.keys(CATS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=CATS[k][0];sel.appendChild(o)});b.appendChild(sel);
+    const nn=document.createElement('input');nn.type='number';nn.min=1;nn.value=1;b.appendChild(nn);
+    btn(b,'إضافة رصيد',()=>updateDoc(doc(db,'users',u.id),{['q_'+sel.value]:increment(Math.max(1,+nn.value||1)),pending:null}));
+    btn(b,'إلغاء الباقات',()=>updateDoc(doc(db,'users',u.id),{...Object.fromEntries(Object.keys(CATS).map(k=>['q_'+k,0])),quota:0}));
     btn(b,u.disabled?'تفعيل الحساب':'إيقاف الحساب',()=>updateDoc(doc(db,'users',u.id),{disabled:!u.disabled}));
     const dl=el('button','btn alt','حذف');dl.type='button';two(dl,'متأكد؟ اضغط تاني',async()=>{for(const g of G.docs)if(g.data().ownerUid===u.id)await deleteDoc(g.ref);await deleteDoc(doc(db,'users',u.id))});b.appendChild(dl);c.appendChild(b);$('#us').appendChild(c)});
+  const pe=$('#pe2'),ins=[];
+  Object.keys(CATS).forEach(k=>{pe.appendChild(el('b','',CATS[k][0]));const r=el('div','row');(PRICES[k]||[]).forEach(({n,p})=>{const w=el('label','',lab(k,n)+' '),i=document.createElement('input');i.type='number';i.min=0;i.value=p;i.style.width='110px';ins.push([k,n,i]);w.style.margin='0';w.appendChild(i);r.appendChild(w)});pe.appendChild(r)});
+  const sp=el('button','btn','حفظ الأسعار');sp.type='button';sp.onclick=async()=>{const t={};ins.forEach(([k,n,i])=>{(t[k]=t[k]||[]).push({n,p:Math.max(0,+i.value||0)})});await setDoc(doc(db,'config','prices'),{t});PRICES={...PRICES,...t};sp.textContent='اتحفظت ✅'};pe.appendChild(sp);
   G.forEach(d=>$('#gf').appendChild(gcard(d.id,d.data(),true)));
   $('#ao').onclick=async()=>{await signOut(auth);location.hash=''}
 }
 
+
+/* ---------- account settings ---------- */
+function acctView(){
+  const u=auth.currentUser;if(!u){if(note){location.hash='';return}afterLogin='#account';location.hash='#login';return}
+  if(isAdmin()||!me){app.innerHTML='<h2>إعدادات الحساب</h2><p>الحساب ده مش عضو عادي.</p>';return}
+  const has=p=>u.providerData.some(x=>x.providerId===p),n=u.providerData.length;
+  app.innerHTML=`<h2>إعدادات حسابي</h2><div class="row" style="align-items:center"><div class="cv" id="av">👤</div><div style="flex:1"><label style="margin-top:0">الصورة الشخصية</label><input id="af" type="file" accept="image/*"></div></div><label>الاسم</label><input id="an" maxlength="60"><label>تاريخ الميلاد</label><input id="ab" type="date"><label>رقم الهاتف</label><input id="ap" type="tel" dir="ltr"><label>الإيميل</label><input id="ae" readonly dir="ltr"><div class="err" id="ax"></div><button class="btn" id="as" type="button">حفظ</button><h2>طرق الدخول</h2><div id="lk" class="row"></div><div id="pw"></div><div class="row"><button class="btn alt" id="ao" type="button">تسجيل خروج</button></div><h2>حذف الحساب</h2><button class="btn alt" id="dl" type="button">حذف الحساب نهائيًا</button><div id="dc" hidden><p>ده بيمسح حسابك وهداياك وطلباتك نهائيًا ومينفعش نرجّعهم. اكتب <b>حذف</b> للتأكيد.</p><input id="dt"><div id="dp" hidden><label>الباسورد</label><input id="dw" type="password"></div><button class="btn" id="dy" type="button">تأكيد الحذف</button></div>`;
+  const X=$('#ax'),av=$('#av');let photo=me.photo||'';
+  const show=()=>{if(photo){av.style.backgroundImage=`url("${photo}")`;av.textContent=''}};show();
+  $('#an').value=me.name||'';$('#ab').value=me.birth||'';$('#ap').value=me.phone||'';$('#ae').value=u.email||'';
+  $('#af').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await shrink(f,200,.7);if(d){photo=d;show()}};
+  $('#as').onclick=async()=>{X.textContent='';try{const d={name:$('#an').value.trim(),birth:$('#ab').value,phone:$('#ap').value.trim(),photo};await updateDoc(doc(db,'users',u.uid),d);Object.assign(me,d);X.textContent='اتحفظت ✅'}catch(e){X.textContent=fail(e.code)}};
+  [['google.com','Google',()=>new GoogleAuthProvider(),LOGIN.google],['facebook.com','Facebook',()=>new FacebookAuthProvider(),LOGIN.facebook]].forEach(([id,nm,P,on])=>{if(!on&&!has(id))return;
+    const b=el('button','btn alt',has(id)?'فصل '+nm:'ربط '+nm);b.type='button';
+    b.onclick=async()=>{X.textContent='';try{if(has(id)){if(n<2){X.textContent='مينفعش تفصل طريقة الدخول الوحيدة، ضيف طريقة تانية الأول.';return}await unlink(u,id)}else await linkWithPopup(u,P());acctView()}catch(e){X.textContent=fail(e.code)}};$('#lk').appendChild(b)});
+  if(has('password')){$('#pw').innerHTML='<label>باسورد جديد</label><input id="np" type="password" dir="ltr"><button class="btn alt lbtn" id="pc" type="button">تغيير الباسورد</button>';
+    $('#pc').onclick=async()=>{X.textContent='';try{await updatePassword(u,$('#np').value);X.textContent='اتغير الباسورد ✅';$('#np').value=''}catch(e){X.textContent=fail(e.code)}}}
+  $('#ao').onclick=async()=>{await signOut(auth);location.hash=''};
+  $('#dl').onclick=()=>{$('#dc').hidden=false;$('#dp').hidden=!has('password')};
+  $('#dy').onclick=async()=>{X.textContent='';if($('#dt').value.trim()!=='حذف'){X.textContent='اكتب كلمة حذف للتأكيد.';return}
+    const dy=$('#dy');dy.disabled=true;
+    try{
+      if(has('password'))await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$('#dw').value));
+      else await reauthenticateWithPopup(u,has('google.com')?new GoogleAuthProvider():new FacebookAuthProvider());
+      const uid=u.uid,[g,o]=await Promise.all([getDocs(query(collection(db,'gifts'),where('ownerUid','==',uid))),getDocs(query(collection(db,'orders'),where('uid','==',uid)))]);
+      for(const d of g.docs)await deleteDoc(d.ref);for(const d of o.docs)await deleteDoc(d.ref);
+      await deleteDoc(doc(db,'users',uid));note='اتحذف حسابك وكل بياناتك نهائيًا ✅';await deleteUser(u);
+    }catch(e){note='';X.textContent=fail(e.code)}
+    dy.disabled=false}
+}
+
+async function loadPrices(){try{const s=await getDoc(doc(db,'config','prices'));if(s.exists()&&s.data().t)PRICES={...PRICES,...s.data().t}}catch(e){}}
+
 /* ---------- router ---------- */
-function route(){clean();window.scrollTo(0,0);const h=location.hash.slice(1),p=h.split('/');
+function route(){clean();$('#menu').hidden=true;window.scrollTo(0,0);const h=location.hash.slice(1),p=h.split('/');
   if(p[0]==='g'&&p[1])viewGift(p[1]);
   else if(p[0]==='e'&&p[1])edit(p[1],p[2]||'lavender');
   else if(h==='admin'||h==='owner')admin();
   else if(h==='login'){if(auth.currentUser){const n=afterLogin;afterLogin='';location.hash=n||''}else loginView()}
-  else if(h==='sub')subView();
+  else if(p[0]==='c'&&p[1])catView(p[1]);
+  else if(h==='sub')location.hash='';
+  else if(h==='account')acctView();
   else home()}
+const mn=$('#menu');[['','الرئيسية'],...Object.keys(CATS).map(k=>['c/'+k,CATS[k][0]])].forEach(([h,t])=>{const a=el('a','',t);a.href='#'+h;mn.appendChild(a)});
+$('#mb').onclick=()=>{mn.hidden=!mn.hidden;$('#mb').setAttribute('aria-expanded',String(!mn.hidden))};
 setTimeout(()=>{const s=$('#splash');s&&s.remove()},3000);
 try{
   const fb=initializeApp(CFG);auth=getAuth(fb);db=getFirestore(fb);
   addEventListener('hashchange',route);
-  onAuthStateChanged(auth,async()=>{try{await loadMe()}catch(e){me=null}renderNav();route()});
+  onAuthStateChanged(auth,async()=>{await Promise.all([loadMe().catch(()=>{me=null}),loadPrices()]);renderNav();route()});
 }catch(e){
   const c=e&&e.code||'';app.innerHTML='<h2>حصلت مشكلة في تشغيل الموقع</h2><p>راجع إعدادات Firebase.</p><p dir="ltr" style="opacity:.7"></p>';app.querySelector('p+p').textContent=c||String(e)
 }
