@@ -159,7 +159,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let timer,roses,auth,db,me=null,afterLogin='',rv=null,note='';
-const clean=()=>{clearInterval(timer);roses&&roses.remove();roses=null;document.querySelectorAll('.envw').forEach(x=>x.remove())};
+const clean=()=>{aud&&aud.remove();aud=null;clearInterval(timer);roses&&roses.remove();roses=null;document.querySelectorAll('.envw').forEach(x=>x.remove())};
 const link=id=>location.origin+location.pathname+'#g/'+id;
 const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
 const isAdmin=()=>{const u=auth.currentUser;return !!u&&u.email===ADMIN_EMAIL&&u.providerData.some(p=>p.providerId==='password')};
@@ -167,7 +167,7 @@ const ST={pending:'قيد المراجعة',progress:'جاري التنفيذ',a
 const stLbl=o=>o.status==='active'?'تم التفعيل ✅':(o.paid?'تم التفعيل ✅ - ':'')+(ST[o.status]||'قيد المراجعة');
 let NOTIF=[],unsub=null;
 const notify=async(type,text,ref)=>{try{await setDoc(doc(db,'notifications',rid()),{type,text:String(text).slice(0,160),ref:ref||'',uid:auth.currentUser.uid,read:false,createdAt:Date.now()})}catch(e){}};
-let pendRef='';
+let pendRef='',aud=null;
 function focusRef(){const t=pendRef&&document.getElementById(pendRef);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.style.outline='3px solid var(--pink)';pendRef=''}}
 function openRef(x){pendRef=x.ref;$('#np').hidden=true;if(!x.read)updateDoc(doc(db,'notifications',x.id),{read:true}).catch(()=>{});if(/^#(admin|owner)$/.test(location.hash))focusRef();else location.hash='#admin'}
 function renderBell(){const b=$('#bell');if(!b)return;const n=NOTIF.filter(x=>!x.read).length;b.hidden=!isAdmin();$('#bc').textContent=n||'';b.onclick=()=>{const p=$('#np');p.hidden=!p.hidden;if(!p.hidden)paintNotif()};if(!isAdmin())$('#np').hidden=true}
@@ -181,6 +181,10 @@ function paintNotif(){const w=$('#np');if(!w)return;w.textContent='';const h=el(
 const can=k=>!!me&&!me.disabled&&left(k)>0;
 const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
 const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block;border-radius:12px';return f};
+const ytA=(i,a)=>{const f=yt(i);if(a)f.src='https://www.youtube.com/embed/'+i+'?autoplay=1&playsinline=1&loop=1&playlist='+i;return f};
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tapOpen(msg,cb){if(RM()){cb();return}const ov=el('div','envw');ov.style.background='#FFE6EC';ov.innerHTML='<div style="font-size:64px">💌</div><div class="hint"></div>';ov.querySelector('.hint').textContent=msg;ov.tabIndex=0;ov.setAttribute('role','button');document.body.appendChild(ov);
+  let on=0;const go=()=>{if(on)return;on=1;ov.classList.add('out');cb();setTimeout(()=>ov.remove(),1000)};ov.onclick=go;ov.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}}
 const ERR={'auth/operation-not-allowed':'الطريقة دي لسه مش متفعلة.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'المتصفح قفل النافذة، اسمح بيها وجرب تاني.','auth/invalid-phone-number':'رقم الموبايل مش مظبوط.','auth/invalid-verification-code':'الكود غلط.','auth/too-many-requests':'محاولات كتير، جرب بعد شوية.','auth/invalid-email':'الإيميل مش مظبوط.','auth/missing-password':'اكتب الباسورد.','auth/invalid-credential':'الإيميل أو الباسورد غلط.','auth/wrong-password':'الباسورد غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.','auth/email-already-in-use':'الإيميل ده مسجل قبل كده، ادخل بيه أو استعمل نسيت الباسورد.','auth/weak-password':'الباسورد ضعيف، لازم 6 حروف على الأقل.','auth/account-exists-with-different-credential':'الإيميل ده مسجل بطريقة دخول تانية. ادخل بيها وبعدين اربط الطريقة الجديدة من إعدادات الحساب.','auth/requires-recent-login':'لأمان حسابك سجّل دخول تاني وجرب.','auth/credential-already-in-use':'الحساب ده مربوط بمستخدم تاني.','auth/network-request-failed':'مشكلة في النت.','permission-denied':'مش مسموحلك بالعملية دي.'};
 const fail=c=>ERR[c]??('حصلت مشكلة: '+c);
 
@@ -271,16 +275,16 @@ async function viewGift(id){
   const t=T[g.theme]||T.lavender;app.innerHTML='<div id="gv"></div>';const gv=$('#gv');
   gv.style.setProperty('--gb',t[2]);gv.style.setProperty('--gi',t[3]);gv.style.setProperty('--ga',t[4]);
   if(g.pw){gv.innerHTML='<div class="page"><div style="font-size:48px">🔒</div><h2>الهدية دي بباسورد</h2><input id="lk" type="password" aria-label="الباسورد"><div class="err" id="lkE"></div><button class="btn" id="lkB">افتح</button></div>';
-    $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw)render();else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
-  render();
-  function render(){
+    $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw)render(true);else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
+  if(g.song&&g.song.yt&&g.catKey!=='WeddingInvitations')tapOpen('اضغط لفتح الهدية',()=>render(true));else render();
+  function render(auto){
     if(g.catKey==='WeddingInvitations'){wedding(gv,g,id);return}
     gv.innerHTML='<div id="gS"></div><div class="page"><h2 id="gT" style="margin-top:0"></h2><div class="names" id="gN"></div><div class="msg" id="gM"></div><div class="cnt"></div></div><div id="gP"></div><div id="gW"></div>';
     $('#gT').textContent=g.title||'Mevro';$('#gN').textContent=(g.n1||'')+' 💕 '+(g.n2||'');
     g.msg?$('#gM').textContent=g.msg:$('#gM').remove();
     if(g.song){const s=el('div','song'),tp=el('div','top'),cv=el('div','cv');
       g.song.cover?cv.style.backgroundImage=`url("${g.song.cover.url}")`:cv.textContent='🎵';
-      tp.append(cv,el('div','t',g.song.name||'أغنيتنا'));s.appendChild(tp);if(g.song.yt)s.appendChild(yt(g.song.yt));$('#gS').appendChild(s)}
+      tp.append(cv,el('div','t',g.song.name||'أغنيتنا'));s.appendChild(tp);if(g.song.yt)s.appendChild(ytA(g.song.yt,auto));$('#gS').appendChild(s)}
     [['gP',g.photos,'صورنا'],['gW',g.videos,'فيديوهاتنا']].forEach(([bx,arr,title])=>{if(!arr||!arr.length)return;
       const s=el('div','pinkbg'),stk=el('div','stack');s.appendChild(el('h2','',title));arr.forEach(it=>stk.appendChild(board(it)));s.appendChild(stk);$('#'+bx).appendChild(s)});
     const box=gv.querySelector('.cnt');['سنة','شهر','يوم','ساعة','دقيقة','ثانية'].forEach(l=>{const d=el('div');d.innerHTML='<b>0</b><span></span>';d.querySelector('span').textContent=l;box.appendChild(d)});
@@ -294,7 +298,7 @@ async function viewGift(id){
 const BR='<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#C9A24B" stroke-width="1.2" stroke-linecap="round"><path d="M6 114C34 98 54 80 62 54S90 14 114 6"/><ellipse cx="26" cy="98" rx="10" ry="4" transform="rotate(-35 26 98)"/><ellipse cx="38" cy="90" rx="10" ry="4" transform="rotate(35 38 90)"/><ellipse cx="50" cy="76" rx="10" ry="4" transform="rotate(-60 50 76)"/><ellipse cx="64" cy="62" rx="10" ry="4" transform="rotate(20 64 62)"/><ellipse cx="70" cy="40" rx="10" ry="4" transform="rotate(-70 70 40)"/><ellipse cx="86" cy="28" rx="10" ry="4" transform="rotate(10 86 28)"/><g transform="translate(101 15)"><circle cy="-5" r="3.2"/><circle cx="4.8" cy="-1.5" r="3.2"/><circle cx="3" cy="4" r="3.2"/><circle cx="-3" cy="4" r="3.2"/><circle cx="-4.8" cy="-1.5" r="3.2"/><circle r="1.4" fill="#C9A24B"/></g></g></svg>';
 const ORN='<svg class="orn" viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20h70M120 20h70" stroke="#C9A24B" stroke-width="1" fill="none"/><path d="M100 8l8 12-8 12-8-12z" fill="none" stroke="#C9A24B" stroke-width="1.2"/><circle cx="84" cy="20" r="2" fill="#C9A24B"/><circle cx="116" cy="20" r="2" fill="#C9A24B"/></svg>';
 const ENV='<div class="env"><div class="bk"></div><div class="lt">بسم الله الرحمن الرحيم</div><svg class="fr" width="280" height="190" viewBox="0 0 280 190"><path d="M0 0L140 104 0 190Z M280 0L140 104 280 190Z M0 190L140 96 280 190Z" fill="#EADFBC" stroke="#CDB36A"/></svg><svg class="flap" width="280" height="112" viewBox="0 0 280 112"><path d="M0 0H280L140 108Z" fill="#F4ECD6" stroke="#CDB36A"/></svg><div class="seal">M</div></div><div class="hint">اضغط لفتح الدعوة</div>';
-function wedEdit(c){const m={'عنوان الهدية':'عنوان الدعوة','اسمك':'اسم العريس','اسم حبيبك':'اسم العروسة','أول يوم عرفتوا بعض فيه':'موعد الزفاف (التاريخ والوقت)','رسالتك':'نص الدعوة (اختياري)'};
+function wedEdit(c){[$('#yV').closest('.row'),$('#lV'),$('#fC'),$('#sP')].forEach(x=>{x.hidden=true});app.querySelectorAll('label').forEach(l=>{if(/^(فيديوهاتكم|صورة الأغنية)/.test(l.textContent))l.hidden=true});const m={'اسم الأغنية':'اسم الأغنية (اختياري)','لينك الأغنية (يوتيوب)':'موسيقى الدعوة: لينك يوتيوب (بتشتغل أول ما الضيف يفتح الظرف)','عنوان الهدية':'عنوان الدعوة','اسمك':'اسم العريس','اسم حبيبك':'اسم العروسة','أول يوم عرفتوا بعض فيه':'موعد الزفاف (التاريخ والوقت)','رسالتك':'نص الدعوة (اختياري)'};
   app.querySelectorAll('label').forEach(l=>{if(m[l.textContent])l.textContent=m[l.textContent]});
   $('#eD').insertAdjacentHTML('afterend','<label>اسم المكان أو القاعة</label><input id="eV" maxlength="80"><label>رابط الموقع على Google Maps</label><input id="eU" dir="ltr" placeholder="https://maps.app.goo.gl/...">');$('#eV').value=c.venue||'';$('#eU').value=c.mapsUrl||''}
 function wedding(gv,g,id){
@@ -308,15 +312,14 @@ function wedding(gv,g,id){
   const bx=['يوم','ساعة','دقيقة','ثانية'].map(l=>{const d=el('div');d.innerHTML='<b>0</b><span></span>';d.querySelector('span').textContent=l;$('#wC').appendChild(d);return d.querySelector('b')});
   const tick=()=>{const ms=when-new Date();if(isNaN(ms))return;if(ms<=0){$('#wC').textContent='الله يبارك لهما ويبارك عليهما 🤍';clearInterval(timer);return}const x=Math.floor(ms/1e3);[Math.floor(x/86400),Math.floor(x%86400/3600),Math.floor(x%3600/60),x%60].forEach((v,i)=>bx[i].textContent=v)};tick();timer=setInterval(tick,1000);
   if(g.venue||g.mapsUrl){const v=$('#wV');v.hidden=false;v.appendChild(el('div','sm','المكان'));if(g.venue)v.appendChild(el('div','dt',g.venue));if(/^https:\/\//i.test(g.mapsUrl||'')){const a=el('a','gb','افتح الموقع على الخريطة');a.href=g.mapsUrl;a.target='_blank';a.rel='noopener noreferrer';v.appendChild(a)}}
-  const gal=[...(g.photos||[]).map(x=>[x,0]),...(g.videos||[]).map(x=>[x,1])];if(gal.length){const h=el('section','ws rv');h.innerHTML=ORN;h.appendChild(el('div','sm','لحظاتنا'));$('#wP').appendChild(h);
+  const gal=(g.photos||[]).map(x=>[x,0]);if(gal.length){const h=el('section','ws rv');h.innerHTML=ORN;h.appendChild(el('div','sm','لحظاتنا'));$('#wP').appendChild(h);
     gal.forEach(([it,v])=>{const f=el('figure','wf rv');if(v)f.appendChild(yt(it.yt));else{const m=document.createElement('img');m.src=it.url;m.alt='';m.loading='lazy';f.appendChild(m)}if(it.cap)f.appendChild(el('figcaption','',it.cap));$('#wP').appendChild(f)})}
-  if(g.song&&g.song.yt){const s=$('#wS');s.hidden=false;s.appendChild(el('div','sm','موسيقى الدعوة (اختياري)'));const b=el('button','gb','تشغيل الموسيقى');b.type='button';b.onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+g.song.yt+'?autoplay=1&loop=1&playlist='+g.song.yt;f.allow='autoplay; encrypted-media';f.style.cssText='width:100%;max-width:340px;aspect-ratio:16/9;border:0;margin-top:14px;border-radius:12px';b.replaceWith(f)};s.appendChild(b)}
   const u=auth.currentUser;if(u&&(isAdmin()||u.uid===g.ownerUid)){const e=el('a','btn alt','تعديل');e.href='#e/'+id;e.style.margin='16px 0';gv.appendChild(e)}
   const start=()=>{wd.classList.add('go');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});wd.querySelectorAll('.rv').forEach(x=>io.observe(x));
     if(!rm){roses=el('div','roses');for(let i=0;i<9;i++){const p=el('span','pt');p.style.cssText=`left:${Math.random()*96}%;opacity:${.25+Math.random()*.2};animation-duration:${18+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;roses.appendChild(p)}document.body.appendChild(roses)}};
   if(rm){start();return}
   const ov=el('div','envw');ov.innerHTML=ENV;ov.tabIndex=0;ov.setAttribute('role','button');ov.setAttribute('aria-label','افتح الدعوة');document.body.appendChild(ov);
-  let on=0;const open=()=>{if(on)return;on=1;ov.classList.add('open');setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
+  let on=0;const open=()=>{if(on)return;on=1;ov.classList.add('open');if(g.song&&g.song.yt){const h=document.createElement('iframe');h.src='https://www.youtube.com/embed/'+g.song.yt+'?autoplay=1&loop=1&playlist='+g.song.yt+'&controls=0&playsinline=1&disablekb=1';h.allow='autoplay; encrypted-media';h.setAttribute('aria-hidden','true');h.tabIndex=-1;h.title='';h.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opacity:.01;pointer-events:none';document.body.appendChild(h);aud=h}setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
   ov.onclick=open;ov.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()}
 }
 
@@ -346,7 +349,7 @@ async function edit(id,theme){
   $('#sv').onclick=async()=>{const E=$('#eE');if(!$('#eD').value){E.textContent='اكتب تاريخ أول يوم عشان العداد يشتغل.';return}
     const sy=$('#sY').value.trim(),sid=ytid(sy);if(sy&&!sid){E.textContent='لينك الأغنية مش مظبوط.';return}
     $('#sv').disabled=true;E.textContent='بنحفظ…';
-    try{cur.title=$('#eT').value||'Mevro';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;if(cur.catKey==='WeddingInvitations'){cur.venue=$('#eV').value.trim();const mu=$('#eU').value.trim();if(mu&&!/^https:\/\//i.test(mu)){E.textContent='رابط الخريطة لازم يبدأ بـ https://';$('#sv').disabled=false;return}cur.mapsUrl=mu}
+    try{cur.title=$('#eT').value||'Mevro';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;if(cur.catKey==='WeddingInvitations'){cur.venue=$('#eV').value.trim();const mu=$('#eU').value.trim();if(mu&&!/^https:\/\//i.test(mu)){E.textContent='رابط الخريطة لازم يبدأ بـ https://';$('#sv').disabled=false;return}cur.mapsUrl=mu;cur.videos=[]}
       const pw=$('#eP').value;if(pw)cur.pw=await sha(pw);
       const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover;cur.song=(sn||sid||cov)?{name:sn||'أغنيتنا',yt:sid||null,cover:cov||null}:null;
       const data={...cur,ownerUid:cur.ownerUid||u.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
