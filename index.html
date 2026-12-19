@@ -121,6 +121,10 @@ select{width:100%;font:inherit;padding:8px;border-radius:12px;border:2px solid v
 .np{position:fixed;top:66px;left:12px;width:min(380px,calc(100% - 24px));max-height:65vh;overflow:auto;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 var(--ink);z-index:40;padding:10px 12px}
 .np .it{border-top:1px solid #0002;padding:8px 2px}.np .it .row{margin:6px 0 0}.np .it .btn{padding:4px 12px;font-size:13px;box-shadow:0 2px 0 var(--ink)}
 nav{flex-wrap:nowrap;gap:8px}nav>span{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}nav .btn{padding:6px 12px;font-size:14px;white-space:nowrap}nav .logo{font-size:24px}
+.ab{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;z-index:50;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 14px;border-radius:999px;background:rgba(251,248,241,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #C9A24B;box-shadow:0 6px 22px #7a5c1e33;font-family:'Amiri',serif;color:#5B4A2C}
+.ab .pb{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,#E4CB7C,#A57F2C);display:grid;place-items:center;cursor:pointer}.ab .pb:disabled{opacity:.5}
+.ab .ai{flex:1;min-width:0}.ab .an{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ab .at{height:3px;background:#E8DDBA;border-radius:2px;margin-top:5px;overflow:hidden}.ab .at i{display:block;height:100%;width:0;background:#C9A24B;transition:width .5s linear}
+.ab .tm{font-size:13px;color:#8A6B2F;font-variant-numeric:tabular-nums}.wd.hm{padding-bottom:80px}
 </style>
 </head>
 <body>
@@ -159,7 +163,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let timer,roses,auth,db,me=null,afterLogin='',rv=null,note='';
-const clean=()=>{aud&&aud.remove();aud=null;clearInterval(timer);roses&&roses.remove();roses=null;document.querySelectorAll('.envw').forEach(x=>x.remove())};
+const clean=()=>{clearInterval(audT);if(plr&&plr.destroy){try{plr.destroy()}catch(e){}}plr=null;aud&&aud.remove();aud=null;document.querySelectorAll('.ab').forEach(x=>x.remove());clearInterval(timer);roses&&roses.remove();roses=null;document.querySelectorAll('.envw').forEach(x=>x.remove())};
 const link=id=>location.origin+location.pathname+'#g/'+id;
 const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
 const isAdmin=()=>{const u=auth.currentUser;return !!u&&u.email===ADMIN_EMAIL&&u.providerData.some(p=>p.providerId==='password')};
@@ -167,7 +171,7 @@ const ST={pending:'قيد المراجعة',progress:'جاري التنفيذ',a
 const stLbl=o=>o.status==='active'?'تم التفعيل ✅':(o.paid?'تم التفعيل ✅ - ':'')+(ST[o.status]||'قيد المراجعة');
 let NOTIF=[],unsub=null;
 const notify=async(type,text,ref)=>{try{await setDoc(doc(db,'notifications',rid()),{type,text:String(text).slice(0,160),ref:ref||'',uid:auth.currentUser.uid,read:false,createdAt:Date.now()})}catch(e){}};
-let pendRef='',aud=null;
+let pendRef='',aud=null,plr=null,audT=0;
 function focusRef(){const t=pendRef&&document.getElementById(pendRef);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.style.outline='3px solid var(--pink)';pendRef=''}}
 function openRef(x){pendRef=x.ref;$('#np').hidden=true;if(!x.read)updateDoc(doc(db,'notifications',x.id),{read:true}).catch(()=>{});if(/^#(admin|owner)$/.test(location.hash))focusRef();else location.hash='#admin'}
 function renderBell(){const b=$('#bell');if(!b)return;const n=NOTIF.filter(x=>!x.read).length;b.hidden=!isAdmin();$('#bc').textContent=n||'';b.onclick=()=>{const p=$('#np');p.hidden=!p.hidden;if(!p.hidden)paintNotif()};if(!isAdmin())$('#np').hidden=true}
@@ -298,7 +302,18 @@ async function viewGift(id){
 const BR='<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#C9A24B" stroke-width="1.2" stroke-linecap="round"><path d="M6 114C34 98 54 80 62 54S90 14 114 6"/><ellipse cx="26" cy="98" rx="10" ry="4" transform="rotate(-35 26 98)"/><ellipse cx="38" cy="90" rx="10" ry="4" transform="rotate(35 38 90)"/><ellipse cx="50" cy="76" rx="10" ry="4" transform="rotate(-60 50 76)"/><ellipse cx="64" cy="62" rx="10" ry="4" transform="rotate(20 64 62)"/><ellipse cx="70" cy="40" rx="10" ry="4" transform="rotate(-70 70 40)"/><ellipse cx="86" cy="28" rx="10" ry="4" transform="rotate(10 86 28)"/><g transform="translate(101 15)"><circle cy="-5" r="3.2"/><circle cx="4.8" cy="-1.5" r="3.2"/><circle cx="3" cy="4" r="3.2"/><circle cx="-3" cy="4" r="3.2"/><circle cx="-4.8" cy="-1.5" r="3.2"/><circle r="1.4" fill="#C9A24B"/></g></g></svg>';
 const ORN='<svg class="orn" viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20h70M120 20h70" stroke="#C9A24B" stroke-width="1" fill="none"/><path d="M100 8l8 12-8 12-8-12z" fill="none" stroke="#C9A24B" stroke-width="1.2"/><circle cx="84" cy="20" r="2" fill="#C9A24B"/><circle cx="116" cy="20" r="2" fill="#C9A24B"/></svg>';
 const ENV='<div class="env"><div class="bk"></div><div class="lt">بسم الله الرحمن الرحيم</div><svg class="fr" width="280" height="190" viewBox="0 0 280 190"><path d="M0 0L140 104 0 190Z M280 0L140 104 280 190Z M0 190L140 96 280 190Z" fill="#EADFBC" stroke="#CDB36A"/></svg><svg class="flap" width="280" height="112" viewBox="0 0 280 112"><path d="M0 0H280L140 108Z" fill="#F4ECD6" stroke="#CDB36A"/></svg><div class="seal">M</div></div><div class="hint">اضغط لفتح الدعوة</div>';
-function wedEdit(c){[$('#yV').closest('.row'),$('#lV'),$('#fC'),$('#sP')].forEach(x=>{x.hidden=true});app.querySelectorAll('label').forEach(l=>{if(/^(فيديوهاتكم|صورة الأغنية)/.test(l.textContent))l.hidden=true});const m={'اسم الأغنية':'اسم الأغنية (اختياري)','لينك الأغنية (يوتيوب)':'موسيقى الدعوة: لينك يوتيوب (بتشتغل أول ما الضيف يفتح الظرف)','عنوان الهدية':'عنوان الدعوة','اسمك':'اسم العريس','اسم حبيبك':'اسم العروسة','أول يوم عرفتوا بعض فيه':'موعد الزفاف (التاريخ والوقت)','رسالتك':'نص الدعوة (اختياري)'};
+const YTP={};
+function loadYT(){if(window.YT&&window.YT.Player)return Promise.resolve();return YTP.p||(YTP.p=new Promise((res,rej)=>{window.onYouTubeIframeAPIReady=res;const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=rej;document.head.appendChild(x)}))}
+const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function musicBar(g,autoplay){const id=g.song&&g.song.yt;if(!id)return;
+  const bar=el('div','ab');bar.innerHTML='<button class="pb" type="button" aria-label="تشغيل أو إيقاف الموسيقى"></button><div class="ai"><div class="an"></div><div class="at"><i></i></div></div><span class="tm" dir="ltr">0:00</span>';
+  bar.querySelector('.an').textContent=g.song.name||'موسيقى الدعوة';document.body.appendChild(bar);
+  const pb=bar.querySelector('.pb'),bi=bar.querySelector('i'),tm=bar.querySelector('.tm');pb.innerHTML=PLAY;
+  const box=el('div');box.setAttribute('aria-hidden','true');box.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden';const host=el('div');box.appendChild(host);document.body.appendChild(box);aud=box;
+  loadYT().then(()=>{plr=new YT.Player(host,{videoId:id,playerVars:{autoplay:autoplay?1:0,controls:0,playsinline:1,loop:1,playlist:id,disablekb:1,modestbranding:1,rel:0},events:{onReady:e=>{if(autoplay)e.target.playVideo()},onStateChange:e=>{pb.innerHTML=e.data===1?PAUSE:PLAY}}})}).catch(()=>{pb.disabled=true;bar.querySelector('.an').textContent='مقدرناش نحمّل الموسيقى'});
+  pb.onclick=()=>{if(!plr||!plr.getPlayerState)return;plr.getPlayerState()===1?plr.pauseVideo():plr.playVideo()};
+  audT=setInterval(()=>{if(!plr||!plr.getDuration)return;const d=plr.getDuration(),c=plr.getCurrentTime()||0;if(d>0)bi.style.width=(c/d*100)+'%';tm.textContent=Math.floor(c/60)+':'+String(Math.floor(c%60)).padStart(2,'0')},500)}
+function wedEdit(c){[$('#yV').closest('.row'),$('#lV'),$('#fC'),$('#sP')].forEach(x=>{x.hidden=true});app.querySelectorAll('label').forEach(l=>{if(/^(فيديوهاتكم|صورة الأغنية)/.test(l.textContent))l.hidden=true});const m={'اسم الأغنية':'اسم الأغنية (اختياري)','لينك الأغنية (يوتيوب)':'موسيقى الدعوة: لينك يوتيوب ميوزك (بتشتغل أول ما الضيف يفتح الظرف)','عنوان الهدية':'عنوان الدعوة','اسمك':'اسم العريس','اسم حبيبك':'اسم العروسة','أول يوم عرفتوا بعض فيه':'موعد الزفاف (التاريخ والوقت)','رسالتك':'نص الدعوة (اختياري)'};
   app.querySelectorAll('label').forEach(l=>{if(m[l.textContent])l.textContent=m[l.textContent]});
   $('#eD').insertAdjacentHTML('afterend','<label>اسم المكان أو القاعة</label><input id="eV" maxlength="80"><label>رابط الموقع على Google Maps</label><input id="eU" dir="ltr" placeholder="https://maps.app.goo.gl/...">');$('#eV').value=c.venue||'';$('#eU').value=c.mapsUrl||''}
 function wedding(gv,g,id){
@@ -317,9 +332,10 @@ function wedding(gv,g,id){
   const u=auth.currentUser;if(u&&(isAdmin()||u.uid===g.ownerUid)){const e=el('a','btn alt','تعديل');e.href='#e/'+id;e.style.margin='16px 0';gv.appendChild(e)}
   const start=()=>{wd.classList.add('go');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});wd.querySelectorAll('.rv').forEach(x=>io.observe(x));
     if(!rm){roses=el('div','roses');for(let i=0;i<9;i++){const p=el('span','pt');p.style.cssText=`left:${Math.random()*96}%;opacity:${.25+Math.random()*.2};animation-duration:${18+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;roses.appendChild(p)}document.body.appendChild(roses)}};
-  if(rm){start();return}
+  if(g.song&&g.song.yt){loadYT().catch(()=>{});wd.classList.add('hm')}
+  if(rm){start();musicBar(g,false);return}
   const ov=el('div','envw');ov.innerHTML=ENV;ov.tabIndex=0;ov.setAttribute('role','button');ov.setAttribute('aria-label','افتح الدعوة');document.body.appendChild(ov);
-  let on=0;const open=()=>{if(on)return;on=1;ov.classList.add('open');if(g.song&&g.song.yt){const h=document.createElement('iframe');h.src='https://www.youtube.com/embed/'+g.song.yt+'?autoplay=1&loop=1&playlist='+g.song.yt+'&controls=0&playsinline=1&disablekb=1';h.allow='autoplay; encrypted-media';h.setAttribute('aria-hidden','true');h.tabIndex=-1;h.title='';h.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opacity:.01;pointer-events:none';document.body.appendChild(h);aud=h}setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
+  let on=0;const open=()=>{if(on)return;on=1;ov.classList.add('open');musicBar(g,true);setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
   ov.onclick=open;ov.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()}
 }
 
