@@ -171,6 +171,23 @@ html{overflow-x:hidden}
 label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n input{width:20px;height:20px;flex:none;margin:0}
 .tph input{width:100%}.tph div{width:110px}
 @media(prefers-reduced-motion:reduce){.ck-door{display:none}.wd .wf .ck-box img{opacity:1;transform:none;transition:none}.ck-halo{animation:none}}
+
+.wd .gbk{font:400 13px/1.7 'Amiri',serif}
+.wd .gbk .orn{width:120px}
+.gb-title{font:700 13px 'Aref Ruqaa',serif;color:#8A6B2F}
+.gb-note{font-size:12px;color:#8A6B2F;margin-top:4px}
+.gb-stage{position:relative;height:170px;margin:8px -22px 0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.gb-card{position:absolute;left:50%;top:50%;box-sizing:border-box;width:46%;max-width:190px;height:130px;margin:0;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:#fffdf7;border:1px solid #E2CF98;border-radius:18px;text-align:center;transition:transform .8s cubic-bezier(.22,.8,.24,1),opacity .8s ease,box-shadow .8s ease}
+.gb-card.mid{border-color:var(--g);box-shadow:0 8px 20px #7a5c1e26}
+.gb-card b{font:700 13px 'Aref Ruqaa',serif;color:#8A6B2F}
+.wd .gbk .gb-card p{font-size:12px;line-height:1.7;margin:0;max-width:none;overflow-wrap:anywhere}
+.gb-form{max-width:300px;margin:16px auto 0;display:grid;gap:8px}
+.gb-form input,.gb-form textarea{box-sizing:border-box;width:100%;margin:0;padding:8px 12px;border:1px solid #E2CF98;border-radius:12px;background:#fffdf7;color:#5a4a2a;font:400 13px 'Amiri',serif;text-align:center;resize:none}
+.gb-form .gb-note{margin:0}
+.gb-send{justify-self:center;padding:6px 22px;border-radius:999px;border:1px solid var(--g);background:#fffdf7;color:#7a5c1e;font:700 13px 'Amiri',serif;cursor:pointer}
+.gb-send:disabled{opacity:.5}
+@supports (-webkit-touch-callout:none){.gb-form input,.gb-form textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.gb-card{transition:none}}
 </style>
 <style>
 </style>
@@ -338,6 +355,7 @@ function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
     else if(g.editUntil>Date.now()){n.dataset.until=g.editUntil;e.before(n);e.dataset.edit=1}else{n.textContent='انتهت مدة التعديل. كلمنا على واتساب لو عايز تعدّل.';e.replaceWith(n)}}
   if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(id));ev.target.textContent='اتنسخ ✓'};
     const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}await deleteDoc(doc(db,'gifts',id));admin(true)}}
+  if(g.catKey==='WeddingInvitations'){const m=el('a','btn alt','رسايل المدعوين');m.href='#m/'+id;c.querySelector('.b').appendChild(m);if(adm){const k=el('button','btn alt','نسخ لينك العروسين');k.type='button';k.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(wishLink(id));k.textContent='اتنسخ ✓'};c.querySelector('.b').appendChild(k);c.querySelector('.cp').textContent='نسخ لينك المدعوين'}}
   return c}
 
 /* ---------- home ---------- */
@@ -460,6 +478,48 @@ function wedExtraForm(box,o,changed){o.dress=o.dress||[];o.notes=o.notes||[];box
   n.onchange=()=>{const k=+n.value,def=['#C9A24B','#141414','#F5EFE0','#6B2437'];o.dress=Array.from({length:k},(_,i)=>o.dress[i]||def[i]);slots();changed('dress')};slots();
   WNOTES.forEach(t=>{const l=el('label','ck-n'),c=document.createElement('input');c.type='checkbox';c.checked=o.notes.includes(t);c.onchange=()=>{o.notes=WNOTES.filter(x=>x===t?c.checked:o.notes.includes(x));changed('notes')};l.append(c,el('span','',t));box.querySelector('.nc').appendChild(l)})}
 
+/* ---------- wedding: guest messages ---------- */
+const GB_MAX=80;
+function gbSlider(box,list){box.textContent='';const n=list.length;if(!n){box.appendChild(el('p','gb-note','لسه مفيش رسايل.'));return}
+  const stage=el('div','gb-stage');stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','رسايل المدعوين، اسحب يمين وشمال');box.appendChild(stage);
+  const cards=list.map((m,i)=>{const c=el('figure','gb-card');c.append(el('b','',m.name),el('p','',m.text));c.onclick=()=>{if(!moved){idx=i;draw(0)}};stage.appendChild(c);return c});
+  const count=el('div','gb-note');count.dir='ltr';box.appendChild(count);
+  let idx=0,x0=null,dx=0,moved=false;
+  const draw=drag=>cards.forEach((c,i)=>{let o=i-idx;if(n>2){o=((o%n)+n)%n;if(o>n/2)o-=n}o+=drag;const a=Math.abs(o),jump=c._o!==undefined&&Math.abs(o-c._o)>1.5;c._o=o;
+    c.style.transition=jump||x0!==null?'none':'';c.style.transform=`translate(-50%,-50%) translateX(${o*78}%) scale(${Math.max(.72,1.1-Math.min(a,1)*.34)})`;
+    c.style.opacity=a<=1?1-a*.45:Math.max(0,.55*(2-a)*(a<2));c.style.zIndex=10-Math.round(a);c.style.pointerEvents=a<=1.2?'auto':'none';c.classList.toggle('mid',a<.5);c.setAttribute('aria-hidden',a>=.5);count.textContent=(idx+1)+' / '+n});
+  const step=d=>{idx=n>2?(idx+d+n)%n:Math.min(n-1,Math.max(0,idx+d));draw(0)};
+  stage.onpointerdown=e=>{x0=e.clientX;dx=0;moved=false};
+  stage.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>6){moved=true;if(!stage.hasPointerCapture(e.pointerId))stage.setPointerCapture(e.pointerId);draw(Math.max(-1,Math.min(1,dx/(stage.getBoundingClientRect().width*.45))))}};
+  const end=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>35)step(dx>0?-1:1);else draw(0);dx=0;setTimeout(()=>{moved=false},0)};
+  stage.onpointerup=end;stage.onpointercancel=()=>{dx=0;end()};
+  stage.onkeydown=e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)};draw(0)}
+function guestbook(wd,g,id,pv){const x=el('section','ws rv gbk');x.dataset.k='book';x.innerHTML=ORN+'<div class="gb-title">سيبولنا رسالة</div><div class="gb-form"><input class="gb-name" maxlength="40" placeholder="اسمك (ثنائي)" aria-label="اسمك ثنائي" autocomplete="name"><textarea class="gb-text" rows="3" maxlength="'+GB_MAX+'" placeholder="اكتب مباركتك للعروسين" aria-label="رسالتك"></textarea><div class="gb-note gb-count" dir="ltr">0 / '+GB_MAX+'</div><button type="button" class="gb-send">ابعت الرسالة</button><div class="gb-note gb-msg" role="status"></div></div>';wd.querySelector('footer').before(x);
+  const q=c=>x.querySelector(c),name=q('.gb-name'),text=q('.gb-text'),btn=q('.gb-send'),msg=q('.gb-msg');
+  text.oninput=()=>q('.gb-count').textContent=text.value.length+' / '+GB_MAX;
+  btn.onclick=async()=>{const n=name.value.trim().replace(/\s+/g,' '),t=text.value.trim();
+    if(n.split(' ').length<2){msg.textContent='اكتب اسمك ثنائي.';return}if(!t){msg.textContent='اكتب رسالتك الأول.';return}
+    btn.disabled=true;msg.textContent='بنبعت…';
+    try{if(!pv)await setDoc(doc(db,'gifts',id,'messages',rid()),{name:n.slice(0,40),text:t.slice(0,GB_MAX),createdAt:Date.now()});name.value=text.value='';q('.gb-count').textContent='0 / '+GB_MAX;msg.textContent='رسالتك وصلت للعروسين 🤍'}catch(e){msg.textContent='الرسالة ماتبعتتش، جرّب تاني.'}btn.disabled=false}}
+/* the couple's private page: messages only */
+const wishLink=id=>location.origin+location.pathname+'#m/'+id;
+async function viewWishes(id){
+  if(!auth.currentUser){afterLogin=location.hash;location.hash='#login';return}
+  app.innerHTML='<p>ثانية واحدة…</p>';const here=location.hash;
+  try{const s=await getDoc(doc(db,'gifts',id)),g=s.exists()?s.data():null;
+    if(location.hash!==here)return;
+    if(!g||g.catKey!=='WeddingInvitations'){app.innerHTML='<h2>الدعوة دي مش موجودة.</h2>';return}
+    if(!isAdmin()&&auth.currentUser.uid!==g.ownerUid){app.innerHTML='<h2>الصفحة دي خاصة بالعروسين</h2><p>ادخل بالحساب اللي اتعملت بيه الدعوة. دوس «خروج» وبعدين افتح اللينك تاني.</p>';return}
+    const r=await getDocs(query(collection(db,'gifts',id,'messages'),orderBy('createdAt','desc')));
+    if(location.hash!==here)return;
+    app.innerHTML='<div class="wd"><section class="ws gbk">'+ORN+'<div class="gb-title">رسايل المدعوين</div><div class="gb-list"></div></section></div>';
+    gbSlider($('.gb-list'),r.docs.map(d=>d.data()))
+  }catch(e){if(location.hash===here)app.innerHTML='<h2>معرفناش نحمّل الرسايل.</h2>'}}
+/* both links, shown to whoever made the invitation */
+function shareWedding(box,id){[['لينك المدعوين (ابعته للمعازيم)',link(id),'دعوة زفاف 💌 '],['لينك العروسين (خاص بيكم، فيه الرسايل)',wishLink(id),'رسايل المدعوين 🤍 ']].forEach(([title,url,hi])=>{
+  const i=el('input');i.readOnly=true;i.value=url;i.dir='ltr';i.onclick=()=>i.select();const r=el('div','row'),o=el('a','btn','افتح'),c=el('button','btn alt','نسخ'),w=el('a','btn alt','ابعت واتساب');
+  o.href=url.slice(url.indexOf('#'));c.type='button';c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);c.textContent='اتنسخ ✓'};w.href='https://wa.me/?text='+encodeURIComponent(hi+url);w.target='_blank';w.rel='noopener';r.append(o,c,w);box.append(el('label','',title),i,r)})}
+
 /* ---------- wedding invitation ---------- */
 const BR='<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#C9A24B" stroke-width="1.2" stroke-linecap="round"><path d="M6 114C34 98 54 80 62 54S90 14 114 6"/><ellipse cx="26" cy="98" rx="10" ry="4" transform="rotate(-35 26 98)"/><ellipse cx="38" cy="90" rx="10" ry="4" transform="rotate(35 38 90)"/><ellipse cx="50" cy="76" rx="10" ry="4" transform="rotate(-60 50 76)"/><ellipse cx="64" cy="62" rx="10" ry="4" transform="rotate(20 64 62)"/><ellipse cx="70" cy="40" rx="10" ry="4" transform="rotate(-70 70 40)"/><ellipse cx="86" cy="28" rx="10" ry="4" transform="rotate(10 86 28)"/><g transform="translate(101 15)"><circle cy="-5" r="3.2"/><circle cx="4.8" cy="-1.5" r="3.2"/><circle cx="3" cy="4" r="3.2"/><circle cx="-3" cy="4" r="3.2"/><circle cx="-4.8" cy="-1.5" r="3.2"/><circle r="1.4" fill="#C9A24B"/></g></g></svg>';
 const ORN='<svg class="orn" viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20h70M120 20h70" stroke="#C9A24B" stroke-width="1" fill="none"/><path d="M100 8l8 12-8 12-8-12z" fill="none" stroke="#C9A24B" stroke-width="1.2"/><circle cx="84" cy="20" r="2" fill="#C9A24B"/><circle cx="116" cy="20" r="2" fill="#C9A24B"/></svg>';
@@ -511,6 +571,7 @@ function wedding(gv,g,id,pv){
   const gal=(g.photos||[]).map(x=>[x,0]);if(gal.length){const h=el('section','ws rv');h.innerHTML=ORN;h.appendChild(el('div','sm','لحظاتنا'));$('#wP').appendChild(h);
     gal.forEach(([it])=>$('#wP').appendChild(cloudPhoto(it)))}
   wedExtraView(g,$('#wP'));
+  guestbook(wd,g,id,pv);
   const u=auth.currentUser;if(u&&(isAdmin()||u.uid===g.ownerUid)){if(!pv)ownerEdit(gv,g,id)}
   const start=()=>{wd.classList.add('go');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});wd.querySelectorAll('.rv').forEach(x=>io.observe(x));const co=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('open');co.unobserve(e.target)}}),{threshold:.55});wd.querySelectorAll('.ck').forEach(x=>co.observe(x));
     if(!rm&&!pv){roses=el('div','roses');for(let i=0;i<9;i++){const p=el('span','pt');p.style.cssText=`left:${Math.random()*96}%;opacity:${.25+Math.random()*.2};animation-duration:${18+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;roses.appendChild(p)}document.body.appendChild(roses)}};
@@ -558,8 +619,8 @@ async function edit(id,theme){
       const gr=doc(db,'gifts',cur.id);
       if(fresh&&!isAdmin()){const b=writeBatch(db);b.set(gr,data);b.update(doc(db,'users',u.uid),{['u_'+cur.catKey]:increment(1)});await b.commit();me['u_'+cur.catKey]=(me['u_'+cur.catKey]||0)+1;fresh=false;cur.ownerUid=u.uid}
       else{await setDoc(gr,data);fresh=false}
-      E.textContent='';const l=link(cur.id);$('#done').innerHTML='<h2>اتحفظت 🎉</h2><p>ابعت اللينك ده لحبيبك:</p>';
-      const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('Mevro 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)
+      E.textContent='';if(cur.catKey==='WeddingInvitations'){$('#done').innerHTML='<h2>اتحفظت 🎉</h2>';shareWedding($('#done'),cur.id)}else{const l=link(cur.id);$('#done').innerHTML='<h2>اتحفظت 🎉</h2><p>ابعت اللينك ده لحبيبك:</p>';
+      const i=el('input');i.readOnly=true;i.value=l;i.onclick=()=>i.select();const r=el('div','row'),a=el('a','btn','افتح الهدية'),w=el('a','btn alt','ابعتها واتساب');a.href='#g/'+cur.id;w.href='https://wa.me/?text='+encodeURIComponent('Mevro 💌 '+l);w.target='_blank';w.rel='noopener';r.append(a,w);$('#done').append(i,r)}
     }catch(err){E.textContent='معرفناش نحفظ: '+(err&&err.code||'تأكد من إعدادات Firebase')}
     $('#sv').disabled=false};
 }
@@ -644,6 +705,7 @@ async function loadPrices(){try{const s=await getDoc(doc(db,'config','prices'));
 /* ---------- router ---------- */
 function route(){clean();$('#menu').hidden=true;$('#np').hidden=true;window.scrollTo(0,0);const h=location.hash.slice(1),p=h.split('/');
   if(p[0]==='g'&&p[1])viewGift(p[1]);
+  else if(p[0]==='m'&&p[1])viewWishes(p[1]);
   else if(p[0]==='e'&&p[1])edit(p[1],p[2]||'lavender');
   else if(h==='admin'||h==='owner')admin();
   else if(h==='login'){if(auth.currentUser){const n=afterLogin;afterLogin='';location.hash=n||''}else loginView()}
