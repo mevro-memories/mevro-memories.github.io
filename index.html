@@ -389,10 +389,11 @@ function renderPV(root,key,env){const d=DEMO.d[dkey(key)],sc=root.closest('.sc')
   root.classList.add(key);const k2=dkey(key);if(k2==='birthday'){bdayPV(root,d);return}if(k2==='newyear'){nyPV(root,d);return}
   if(k2==='love'){giftBody(root,g,false,sc);return}
   g.mapsUrl=/^https:\/\//i.test(d.mapsUrl||'')?d.mapsUrl:'https://maps.google.com';
-  const go=()=>{wedding(root,g,'pv',true);const bar=el('div','ab');if(tr){const a=aud;bar.innerHTML=BARH;bar.querySelector('.an').textContent=tr.name||'موسيقى الدعوة';const pb=bar.querySelector('.pb');pb.innerHTML=PLAY;pb.onclick=()=>{if(!a)return;if(a.paused){a.play().catch(()=>{});pb.innerHTML=PAUSE}else{a.pause();pb.innerHTML=PLAY}};sc.appendChild(bar)}};
+  const a=tr?new Audio(encodeURI(tr.file)):null;if(a){a.loop=true;aud=a}
+  const go=()=>{wedding(root,g,'pv',true);const bar=el('div','ab');if(tr){bar.innerHTML=BARH;bar.querySelector('.an').textContent=tr.name||'موسيقى الدعوة';const pb=bar.querySelector('.pb');pb.innerHTML=PLAY;pb.onclick=()=>{if(!a)return;a.paused?a.play().catch(()=>{}):a.pause()};a.onplay=()=>{pb.innerHTML=PAUSE};a.onpause=()=>{pb.innerHTML=PLAY};if(!a.paused)pb.innerHTML=PAUSE;sc.appendChild(bar)}};
   if(!env||RM()){go();return}
   const ov=el('div','envw');ov.innerHTML=ENV;ov.tabIndex=0;ov.setAttribute('role','button');ov.setAttribute('aria-label','افتح الدعوة');sc.appendChild(ov);
-  let on=0;ov.onclick=()=>{if(on)return;on=1;ov.classList.add('open');setTimeout(()=>{ov.classList.add('out');go()},1500);setTimeout(()=>ov.remove(),2500)}}
+  let on=0;ov.onclick=()=>{if(on)return;on=1;ov.classList.add('open');if(a)a.play().catch(()=>{});setTimeout(()=>{ov.classList.add('out');go()},1500);setTimeout(()=>ov.remove(),2500)}}
 function mkPhone(host,w){host.textContent='';const p=el('div','ph');p.style.setProperty('--w',w+'px');p.innerHTML='<i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><i class="k5"></i><div class="sc"><div class="di"></div><div class="pvs"><div class="pvin"></div></div></div>';host.appendChild(p);const r=p.querySelector('.pvin');r.style.setProperty('--z',(w*.884/390).toFixed(4));return r}
 function pvInit(){const host=$('#phw');if(!host)return;const root=mkPhone(host,innerWidth>700?240:210);let idx=Math.max(0,CIR.findIndex(x=>x[0]===DEMO.sel)),x0=null,moved=false;
   const show=fade=>{const k=CIR[idx][0];$('#pvE').href='#try/'+k;$('#pvB').onclick=e=>{e.preventDefault();toPrices=true;location.hash='#c/'+CIR[idx][2]};$('#pvB').href='#c/'+CIR[idx][2];const sc=root.parentElement,go=()=>{renderPV(root,k,fade||!ret);sc.scrollTop=0;sc.style.opacity=1};if(fade){sc.style.opacity=0;setTimeout(go,220)}else go()};
@@ -665,7 +666,8 @@ function initAudio(g){const a=new Audio();a.src=encodeURI(g.song.file);a.loop=tr
   return{show(auto){document.body.appendChild(bar);if(auto)a.play().catch(()=>{an.textContent='اضغط للتشغيل'})}}}
 function libUI(c){if(!LIB.length)return;const l=[...app.querySelectorAll('label')].find(x=>/لينك/.test(x.textContent)&&/الأغنية|موسيقى/.test(x.textContent));
   (l||$('#sY')).insertAdjacentHTML('beforebegin','<label>أو اختار من مكتبة الأغاني (بتشتغل بثبات على كل الأجهزة)</label><select id="sL"><option value="">من غير</option></select>');
-  LIB.forEach(t=>{const o=document.createElement('option');o.value=t.file;o.textContent=t.title;$('#sL').appendChild(o)});if(c.song&&c.song.file)$('#sL').value=c.song.file}
+  LIB.forEach(t=>{const o=document.createElement('option');o.value=t.file;o.textContent=t.title;$('#sL').appendChild(o)});if(c.song&&c.song.file)$('#sL').value=c.song.file;
+  $('#sY').addEventListener('input',()=>{if($('#sY').value.trim())$('#sL').value=''});$('#sL').addEventListener('change',()=>{if($('#sL').value)$('#sY').value=''})}
 function initMusic(g){const id=g.song.yt;let P=null,rdy=false,want=false,muted=false,err=false,wt=0;
   const bar=el('div','ab');bar.innerHTML='<button class="pb" type="button" aria-label="تشغيل أو إيقاف الموسيقى"></button><div class="ai"><div class="an"></div><div class="at"><i></i></div></div><span class="tm" dir="ltr">0:00</span>';
   const pb=bar.querySelector('.pb'),bi=bar.querySelector('i'),tm=bar.querySelector('.tm'),an=bar.querySelector('.an');an.textContent=g.song.name||'موسيقى الدعوة';pb.innerHTML=PLAY;
@@ -673,12 +675,15 @@ function initMusic(g){const id=g.song.yt;let P=null,rdy=false,want=false,muted=f
   const E={2:'لينك الأغنية مش مظبوط',5:'مشكلة في المشغّل',100:'الأغنية دي اتشالت أو خاصة',101:'صاحب الأغنية مانع تشغيلها على المواقع',150:'صاحب الأغنية مانع تشغيلها على المواقع'};
   const pv={controls:0,playsinline:1,loop:1,playlist:id,disablekb:1,modestbranding:1,rel:0};if(/^https?:/.test(location.protocol))pv.origin=location.origin;
   const lab=()=>{if(!err)an.textContent=muted?'اضغط لتشغيل الصوت 🔊':(g.song.name||'موسيقى الدعوة')};
-  const fb=()=>{if(!P||err||(P.getPlayerState()===1&&!muted))return;P.mute();muted=true;P.playVideo();lab();setTimeout(()=>{if(P&&!err&&P.getPlayerState()!==1){muted=false;an.textContent='اضغط للتشغيل'}},1500)};
+  const fb=()=>{if(!P||err||(P.getPlayerState()===1&&!muted))return;P.mute();muted=true;P.playVideo();lab();setTimeout(()=>{if(P&&!err&&P.getPlayerState()!==1){muted=false;reveal()}},1500)};
+  let ok;const ready=new Promise(r=>{ok=r});
+  const hid=box.style.cssText,reveal=()=>{if(err)return;box.style.cssText='position:fixed;left:12px;bottom:90px;width:200px;height:200px;z-index:60;border-radius:12px;overflow:hidden;box-shadow:0 6px 22px #0006';box.removeAttribute('aria-hidden');an.textContent='دوس على الفيديو لتشغيل الأغنية'};
+  const check=()=>{clearTimeout(wt);wt=setTimeout(()=>{if(box.isConnected&&!err&&(muted||P.getPlayerState()!==1))reveal()},2500)};
   const go=()=>{P.playVideo();clearTimeout(wt);wt=setTimeout(()=>{if(P&&!err&&P.getPlayerState()!==1)fb()},1500)};
-  loadYT().then(()=>{P=plr=new YT.Player(host,{width:200,height:200,videoId:id,playerVars:pv,events:{onReady:()=>{rdy=true;if(want)go()},onStateChange:e=>{pb.innerHTML=e.data===1?PAUSE:PLAY;if(e.data===1)lab()},onAutoplayBlocked:()=>fb(),onError:e=>{err=true;an.textContent=E[e.data]||'مقدرناش نشغّل الأغنية';pb.disabled=true}}})}).catch(()=>{pb.disabled=true;an.textContent='مقدرناش نحمّل الموسيقى'});
-  pb.onclick=()=>{if(!P||!P.getPlayerState||err)return;if(muted){P.unMute();if(P.setVolume)P.setVolume(100);muted=false;lab();if(P.getPlayerState()!==1)P.playVideo();return}P.getPlayerState()===1?P.pauseVideo():P.playVideo()};
+  loadYT().then(()=>{P=plr=new YT.Player(host,{width:200,height:200,videoId:id,playerVars:pv,events:{onReady:()=>{rdy=true;ok();if(want)go()},onStateChange:e=>{pb.innerHTML=e.data===1?PAUSE:PLAY;if(e.data===1){if(!P.isMuted())muted=false;if(!muted)box.style.cssText=hid;lab()}},onAutoplayBlocked:()=>fb(),onError:e=>{err=true;ok();box.style.cssText=hid;an.textContent=E[e.data]||'مقدرناش نشغّل الأغنية';pb.disabled=true}}})}).catch(()=>{ok();pb.disabled=true;an.textContent='مقدرناش نحمّل الموسيقى'});
+  pb.onclick=()=>{if(err)return;if(!rdy){want=true;an.textContent='بنحمّل الأغنية…';return}if(muted){P.unMute();if(P.setVolume)P.setVolume(100);muted=false;lab();if(P.getPlayerState()!==1)P.playVideo();check();return}if(P.getPlayerState()===1)P.pauseVideo();else{P.playVideo();check()}};
   audT=setInterval(()=>{if(!P||!P.getDuration)return;const d=P.getDuration(),c=P.getCurrentTime()||0;if(d>0)bi.style.width=(c/d*100)+'%';tm.textContent=Math.floor(c/60)+':'+String(Math.floor(c%60)).padStart(2,'0')},500);
-  return{show(auto){document.body.appendChild(bar);if(auto){want=true;if(rdy&&P)go()}}}}
+  return{ready,show(auto){document.body.appendChild(bar);if(auto){want=true;if(rdy&&P)go()}}}}
 function wedEdit(c){[$('#yV').closest('.row'),$('#lV'),$('#fC'),$('#sP')].forEach(x=>{x.hidden=true});app.querySelectorAll('label').forEach(l=>{if(/^(فيديوهاتكم|صورة الأغنية)/.test(l.textContent))l.hidden=true});const m={'اسم الأغنية':'اسم الأغنية (اختياري)','لينك الأغنية (يوتيوب)':'موسيقى الدعوة: لينك يوتيوب ميوزك (بتشتغل أول ما الضيف يفتح الظرف)','عنوان الهدية':'عنوان الدعوة','اسمك':'اسم العريس','اسم حبيبك':'اسم العروسة','أول يوم عرفتوا بعض فيه':'موعد الزفاف (التاريخ والوقت)','رسالتك':'نص الدعوة (اختياري)'};
   app.querySelectorAll('label').forEach(l=>{if(m[l.textContent])l.textContent=m[l.textContent]});
   $('#eD').insertAdjacentHTML('afterend','<label>اسم المكان أو القاعة</label><input id="eV" maxlength="80"><label>رابط الموقع على Google Maps</label><input id="eU" dir="ltr" placeholder="https://maps.app.goo.gl/...">');$('#eV').value=c.venue||'';$('#eU').value=c.mapsUrl||''}
@@ -705,7 +710,8 @@ function wedding(gv,g,id,pv){
   if(pv){start();return}
   if(rm){start();mu&&mu.show(false);return}
   const ov=el('div','envw');ov.innerHTML=ENV;ov.classList.add(g.theme);if(g.theme==='lace')ov.innerHTML='<div class="door dl"></div><div class="door dr2"></div><div class="knot"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 35C20 0 5 60 60 40C115 60 100 0 60 35M57 42L38 86M63 42L82 86"/></svg><span>افتحوا الدعوة</span></div>';ov.tabIndex=0;ov.setAttribute('role','button');ov.setAttribute('aria-label','افتح الدعوة');document.body.appendChild(ov);
-  let on=0;const open=()=>{if(on)return;on=1;ov.classList.add('open');mu&&mu.show(true);setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
+  let wait=!!(mu&&mu.ready);if(wait){const h=ov.querySelector('.hint,.knot span'),t=h.textContent;h.textContent='ثانية واحدة…';Promise.race([mu.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>{wait=false;h.textContent=t})}
+  let on=0;const open=()=>{if(on||wait)return;on=1;ov.classList.add('open');mu&&mu.show(true);setTimeout(()=>{ov.classList.add('out');start()},1500);setTimeout(()=>ov.remove(),2500)};
   ov.onclick=open;ov.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()}
 }
 
