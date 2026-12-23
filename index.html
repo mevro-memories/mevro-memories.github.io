@@ -238,6 +238,13 @@ label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n i
 .iph .mini *{animation-delay:-100s!important;animation-fill-mode:both!important;transition:none!important}
 .phones .card .b{padding:8px 2px;text-align:center}.phones .card .b .btn{font-size:12px;padding:7px 8px}
 </style>
+<style>
+#ads{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#ads .ad{margin:0;min-width:0;width:auto}#ads .ad img{width:100%}#ads .ad figcaption{padding:8px;font-size:13px}#ads .ad figcaption b{font-size:15px}
+.strip{margin:8px 0}.strip>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;font-weight:900}
+.strip>summary::-webkit-details-marker{display:none}.strip>summary::after{content:'▾';transition:transform .3s}.strip[open]>summary::after{transform:rotate(180deg)}
+.strip>.card{margin-top:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -403,7 +410,7 @@ function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
     else if(g.editUntil>Date.now()){n.dataset.until=g.editUntil;e.before(n);e.dataset.edit=1}else{n.textContent='انتهت مدة التعديل. كلمنا على واتساب لو عايز تعدّل.';e.replaceWith(n)}}
   if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(id));ev.target.textContent='اتنسخ ✓'};
     const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}await deleteDoc(doc(db,'gifts',id));admin(true)}}
-  if(!adm){const d=el('button','btn alt','حذف التصميم');d.type='button';d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='هيتحذف نهائي، اضغط تاني';setTimeout(()=>{delete d.dataset.s;d.textContent='حذف التصميم'},4000);return}d.disabled=true;try{await deleteDoc(doc(db,'gifts',id));c.classList.add('bye');setTimeout(()=>c.remove(),350)}catch(e){d.disabled=false;d.textContent='متحذفش، جرّب تاني'}};c.querySelector('.b').appendChild(d)}
+  if(!adm){const d=el('button','btn alt','حذف التصميم');d.type='button';d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='هيتحذف نهائي، اضغط تاني';setTimeout(()=>{delete d.dataset.s;d.textContent='حذف التصميم'},4000);return}d.disabled=true;try{await deleteDoc(doc(db,'gifts',id));c.classList.add('bye');setTimeout(()=>(c.closest('.strip')||c).remove(),350)}catch(e){d.disabled=false;d.textContent='متحذفش، جرّب تاني'}};c.querySelector('.b').appendChild(d)}
   if(g.catKey==='WeddingInvitations'){const m=el('a','btn alt','رسايل المدعوين');m.href='#m/'+id;c.querySelector('.b').appendChild(m);if(adm){const k=el('button','btn alt','نسخ لينك العروسين');k.type='button';k.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(wishLink(id));k.textContent='اتنسخ ✓'};c.querySelector('.b').appendChild(k);c.querySelector('.cp').textContent='نسخ لينك المدعوين'}}
   return c}
 
@@ -416,12 +423,11 @@ function home(){
   const st=me&&me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':bal?`<p class="note">رصيدك: ${bal}</p>`:'';
   app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p>${st}<h2>إيه هو <span dir="ltr">Mevro</span>؟</h2><p>منصة بتحوّل ذكرياتكم لهدية رقمية مختلفة: موقع خاص بيكم فيه صوركم وفيديوهاتكم وأغنيتكم ورسالتكم. وللأفراح، دعوات زفاف متحركة بتفتح زي الظرف. كل اللي عليك إنك تبعت اللينك.</p><div class="how"><div><b>١. اختار القسم</b><br>حب، أعياد ميلاد، رأس السنة، أو دعوة زفاف.</div><div><b>٢. ضيف ذكرياتك</b><br>صور وفيديوهات وأغنية ورسالة وتاريخ.</div><div><b>٣. ابعت اللينك</b><br>وحط عليه باسورد لو عايزه خاص.</div></div><h2>اللي هتلاقيه عندنا</h2><div id="ads"></div><div id="mine"></div><section id="pvs" style="margin-top:36px"><h2>جرّب التصميم بنفسك</h2><p class="note">اسحب واختار تصميم وشوفه على الموبايل، ولو عايز تجربه بأسماءكم اضغط تعديل.</p><div id="phw"></div><div class="cw" id="cw"></div><div class="row" style="justify-content:center"><a class="btn" id="pvE" href="#try/gold">تعديل</a><a class="btn alt" id="pvB" href="#cats">شراء</a></div></section><p class="note" style="text-align:center">محتاج مساعدة؟ <a href="${wa('محتاج مساعدة في Mevro')}" target="_blank" rel="noopener">كلمنا على واتساب</a></p><div class="row" style="justify-content:center;margin:28px 0 12px"><a class="btn big" href="#cats">تصفح الأقسام ←</a></div>`;
   if(note){app.insertAdjacentHTML('afterbegin','<div class="free">'+note+'</div>');note=''}
-  // الموبايل في الأول وصور الأقسام في الآخر
-  const ads=$('#ads'),top=$('#pvs');top.style.marginTop='0';app.prepend(...[...app.querySelectorAll(':scope>.free')],top);app.append(ads.previousElementSibling,ads);
+  const top=$('#pvs');top.style.marginTop='24px';app.querySelector('.how').after(top);
   pvInit();
   Object.keys(CATS).forEach(k=>{const f=el('figure','ad');f.innerHTML='<img loading="lazy"><figcaption><b></b><span class="badge" hidden>التصميمات قريبًا</span><p></p></figcaption>';
     const i=f.querySelector('img');i.src=IMG(k);i.alt=CATS[k][0];f.querySelector('b').textContent=CATS[k][0];f.querySelector('.badge').hidden=!SOON[k];f.querySelector('p').textContent=AD[k];$('#ads').appendChild(f)});
-  const u=auth.currentUser;if(u&&!isAdmin())getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{const m=$('#mine');if(!m||!q.size)return;m.innerHTML='<h2>هدايتك</h2><div class="grid"></div>';q.forEach(d=>m.querySelector('.grid').appendChild(gcard(d.id,d.data(),false)))}).catch(()=>{})
+  const u=auth.currentUser;if(u&&!isAdmin())getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{const m=$('#mine');if(!m||!q.size)return;m.innerHTML='<h2>هدايتك</h2>';q.forEach(d=>{const g=d.data(),x=el('details','strip');x.append(el('summary','',(g.n1||'؟')+' 💕 '+(g.n2||'؟')),gcard(d.id,g,false));m.appendChild(x)})}).catch(()=>{})
 }
 function catsView(){app.innerHTML='<h2>الأقسام</h2><div id="cl"></div>';Object.keys(CATS).forEach(k=>{const a=el('a','catimg');a.href='#c/'+k;const pr=(PRICES[k]||[]).map(x=>x.p);a.innerHTML='<img loading="lazy" alt=""><span class="note"></span>';const i=a.querySelector('img');i.src=IMG(k);i.alt=CATS[k][0];a.querySelector('span').textContent=pr.length?'بتبدأ من '+Math.min(...pr)+' جنيه':'';$('#cl').appendChild(a)})}
 
