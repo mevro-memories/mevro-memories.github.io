@@ -246,6 +246,7 @@ label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n i
 .strip>.card{margin-top:10px}
 </style>
 <style>.wd.lace .lc-dark .c2 b,.wd.lace .lc-dark .c2 span{color:#5E1F2E!important}.wd.lace .lc-dark .c2 div{background:#fffdf7;border-color:#A9787F}</style>
+<style>.gb-wall{margin-top:22px}.gb-wall .gb-card{transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .45s ease,box-shadow .45s ease}.gb-wall .gb-stage{animation:rise .6s ease backwards}</style>
 </head>
 <body>
 <div class="wrap">
@@ -569,13 +570,20 @@ function gbSlider(box,list){box.textContent='';const n=list.length;if(!n){box.ap
   const end=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>35)step(dx>0?-1:1);else draw(0);dx=0;setTimeout(()=>{moved=false},0)};
   stage.onpointerup=end;stage.onpointercancel=()=>{dx=0;end()};
   stage.onkeydown=e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)};draw(0)}
+// رسايل المعازيم تحت الفورم: ٣ كروت واللي في النص أكبر
+function gbWall(x,id,pv){const box=el('div','gb-wall');x.appendChild(box);
+  let list=pv?[{name:'أحمد علي',text:'ألف مبروك وربنا يتمم بخير'},{name:'منى سمير',text:'بارك الله لكما وجمع بينكما في خير'},{name:'كريم حسن',text:'فرحنالكم من قلبنا 🤍'}]:[];
+  if(pv)gbSlider(box,list);else getDocs(query(collection(db,'gifts',id,'messages'),orderBy('createdAt','desc'))).then(q=>{const have=new Set(list.map(m=>m.name+m.text));list=list.concat(q.docs.map(d=>d.data()).filter(m=>!have.has(m.name+m.text)));gbSlider(box,list)}).catch(()=>{});
+  return m=>{list.unshift(m);gbSlider(box,list)}}
 function guestbook(wd,g,id,pv){const x=el('section','ws rv gbk');x.dataset.k='book';x.innerHTML=ORN+'<div class="gb-title">سيبولنا رسالة</div><div class="gb-form"><input class="gb-name" maxlength="40" placeholder="اسمك (ثنائي)" aria-label="اسمك ثنائي" autocomplete="name"><textarea class="gb-text" rows="3" maxlength="'+GB_MAX+'" placeholder="اكتب مباركتك للعروسين" aria-label="رسالتك"></textarea><div class="gb-note gb-count" dir="ltr">0 / '+GB_MAX+'</div><button type="button" class="gb-send">ابعت الرسالة</button><div class="gb-note gb-msg" role="status"></div></div>';wd.querySelector('footer').before(x);
   const q=c=>x.querySelector(c),name=q('.gb-name'),text=q('.gb-text'),btn=q('.gb-send'),msg=q('.gb-msg');
+  const addMsg=gbWall(x,id,pv);
+  if(g._wish){q('.gb-form').remove();q('.gb-title').textContent='رسايل المدعوين';return}
   text.oninput=()=>q('.gb-count').textContent=text.value.length+' / '+GB_MAX;
   btn.onclick=async()=>{const n=name.value.trim().replace(/\s+/g,' '),t=text.value.trim();
     if(n.split(' ').length<2){msg.textContent='اكتب اسمك ثنائي.';return}if(!t){msg.textContent='اكتب رسالتك الأول.';return}
     btn.disabled=true;msg.textContent='بنبعت…';
-    try{if(!pv)await setDoc(doc(db,'gifts',id,'messages',rid()),{name:n.slice(0,40),text:t.slice(0,GB_MAX),createdAt:Date.now()});name.value=text.value='';q('.gb-count').textContent='0 / '+GB_MAX;msg.textContent='رسالتك وصلت للعروسين 🤍'}catch(e){msg.textContent='الرسالة ماتبعتتش، جرّب تاني.'}btn.disabled=false}}
+    try{if(!pv)await setDoc(doc(db,'gifts',id,'messages',rid()),{name:n.slice(0,40),text:t.slice(0,GB_MAX),createdAt:Date.now()});addMsg({name:n.slice(0,40),text:t.slice(0,GB_MAX)});name.value=text.value='';q('.gb-count').textContent='0 / '+GB_MAX;msg.textContent='رسالتك وصلت للعروسين 🤍'}catch(e){msg.textContent='الرسالة ماتبعتتش، جرّب تاني.'}btn.disabled=false}}
 /* the couple's private page: messages only */
 const wishLink=id=>location.origin+location.pathname+'#m/'+id;
 async function viewWishes(id){
@@ -587,9 +595,9 @@ async function viewWishes(id){
     if(!isAdmin()&&auth.currentUser.uid!==g.ownerUid){app.innerHTML='<h2>الصفحة دي خاصة بالعروسين</h2><p>ادخل بالحساب اللي اتعملت بيه الدعوة. دوس «خروج» وبعدين افتح اللينك تاني.</p>';return}
     const r=await getDocs(query(collection(db,'gifts',id,'messages'),orderBy('createdAt','desc')));
     if(location.hash!==here)return;
-    app.innerHTML='<div class="wd"><section class="ws gbk">'+ORN+'<div class="gb-title">رسايل المدعوين</div><div class="gb-list"></div></section></div>';
-    gbSlider($('.gb-list'),r.docs.map(d=>d.data()))
-  }catch(e){if(location.hash===here)app.innerHTML='<h2>معرفناش نحمّل الرسايل.</h2>'}}
+    await loadLib();if(location.hash!==here)return;
+    app.innerHTML='<div id="gv"></div>';const gv=$('#gv');gv.classList.add(g.theme);g._wish=true;wedding(gv,g,id);
+  }catch(e){if(location.hash===here)app.innerHTML='<h2>معرفناش نحمّل الدعوة.</h2>'}}
 /* both links, shown to whoever made the invitation */
 function shareWedding(box,id){[['لينك المدعوين (ابعته للمعازيم)',link(id),'دعوة زفاف 💌 '],['لينك العروسين (خاص بيكم، فيه الرسايل)',wishLink(id),'رسايل المدعوين 🤍 ']].forEach(([title,url,hi])=>{
   const i=el('input');i.readOnly=true;i.value=url;i.dir='ltr';i.onclick=()=>i.select();const r=el('div','row'),o=el('a','btn','افتح'),c=el('button','btn alt','نسخ'),w=el('a','btn alt','ابعت واتساب');
@@ -674,7 +682,7 @@ async function edit(id,theme){
   <label>اسم الأغنية</label><input id="sN" maxlength="60"><label>لينك الأغنية (يوتيوب)</label><input id="sY" placeholder="لينك يوتيوب"><label>صورة الأغنية (اختياري)</label><input id="fC" type="file" accept="image/*"><div class="song" id="sP" hidden></div>
   <label>الباسورد</label><input id="eP" maxlength="30" placeholder="${fresh?'سيبه فاضي لو مش عايز':'سيبه فاضي لو مش عايز تغيّره'}">
   <div class="err" id="eE"></div><div class="row"><button class="btn" id="sv">حفظ</button><a class="btn alt" href="#">رجوع</a></div><div id="done"></div>`;
-  $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;if(cur.catKey==='WeddingInvitations'){wedEdit(cur);const x=el('div');$('#eP').previousElementSibling.before(x);wedExtraForm(x,cur,()=>{})}libUI(cur);if(cur.editUntil&&!isAdmin()){app.insertAdjacentHTML('afterbegin','<div class="free ew" data-until="'+cur.editUntil+'"></div>');ewTick()}
+  $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;if(cur.catKey==='WeddingInvitations'){wedEdit(cur);const x=el('div');$('#eP').previousElementSibling.before(x);wedExtraForm(x,cur,()=>{});const P=$('#eP');P.style.display=P.previousElementSibling.style.display='none'}libUI(cur);if(cur.editUntil&&!isAdmin()){app.insertAdjacentHTML('afterbegin','<div class="free ew" data-until="'+cur.editUntil+'"></div>');ewTick()}
   if(cur.song){$('#sN').value=cur.song.name||'';$('#sY').value=cur.song.yt?'https://youtu.be/'+cur.song.yt:''}
   const chips=()=>{const c=$('#chips');c.textContent='';Object.keys(T).filter(k=>(DES[k]||'Love')===cur.catKey).forEach(k=>{const b=el('button',cur.theme===k?'sel':'',(T[k][1]+' '+T[k][0]).trim());b.type='button';b.onclick=()=>{cur.theme=k;chips()};c.appendChild(b)})};chips();
   const list=(box,arr)=>{box.textContent='';arr.forEach((it,i)=>{const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url}
