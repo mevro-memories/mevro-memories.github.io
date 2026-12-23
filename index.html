@@ -247,6 +247,24 @@ label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n i
 </style>
 <style>.wd.lace .lc-dark .c2 b,.wd.lace .lc-dark .c2 span{color:#5E1F2E!important}.wd.lace .lc-dark .c2 div{background:#fffdf7;border-color:#A9787F}</style>
 <style>.gb-wall{margin-top:22px}.gb-wall .gb-card{transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .45s ease,box-shadow .45s ease}.gb-wall .gb-stage{animation:rise .6s ease backwards}</style>
+<style>
+body.full{padding:0}
+body.full nav,body.full footer,body.full #menu,body.full #np{display:none!important}
+body.full .wrap{max-width:none!important;width:100%;margin:0;padding:0}
+body.full #app{margin:0;padding:0;max-width:none}
+body.full #gv{width:100%;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.full #gv>*{flex:1 0 auto;width:100%;max-width:none!important;margin:0!important;border-radius:0!important}
+#xb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:200;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;font:300 26px/1 system-ui,sans-serif;
+  background:linear-gradient(145deg,#ffffff55,#ffffff14);-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);border:1px solid #ffffff80;
+  box-shadow:inset 0 1px 2px #ffffffcc,inset 0 -2px 5px #ffffff33,0 4px 14px #0003;text-shadow:0 0 4px #000a;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#xb:active{transform:scale(.88)}#xb[hidden]{display:none}
+</style>
+<script>
+/* أي هدية (#gv) بتفتح ملء الشاشة، حالية أو جديدة */
+addEventListener('DOMContentLoaded',()=>{const app=document.getElementById('app'),x=document.createElement('button');x.id='xb';x.type='button';x.hidden=true;x.textContent='×';x.setAttribute('aria-label','إغلاق');document.body.appendChild(x);
+  let inside=false;addEventListener('hashchange',()=>inside=true);x.onclick=()=>{if(inside)history.back();else location.hash=''};
+  const sync=()=>{const on=!!app.querySelector('#gv');document.body.classList.toggle('full',on);x.hidden=!on};new MutationObserver(sync).observe(app,{childList:true});sync()});
+</script>
 </head>
 <body>
 <div class="wrap">
