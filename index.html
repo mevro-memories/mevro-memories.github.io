@@ -216,6 +216,28 @@ label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n i
 .envw.open .dl{transform:translateX(-102%)}.envw.open .dr2{transform:translateX(102%)}
 .knot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#5E1F2E;font:700 22px 'Aref Ruqaa',serif;transition:opacity .5s}.knot svg{width:170px;fill:none;stroke:#5E1F2E;stroke-width:6;stroke-linecap:round}.envw.open .knot{opacity:0}
 </style>
+<style>
+#menu,#np,#ad [hidden],#dc,#lp{transition:opacity .4s ease,transform .45s cubic-bezier(.2,.9,.3,1.15),display .45s allow-discrete;transform-origin:top right}
+#menu[hidden],#np[hidden],#ad [hidden],#dc[hidden],#lp[hidden]{opacity:0;transform:scale(.85) translateY(-12px)}
+@starting-style{#menu:not([hidden]),#np:not([hidden]),#ad [hidden],#dc:not([hidden]),#lp:not([hidden]){opacity:0;transform:scale(.85) translateY(-12px)}}
+#menu:not([hidden])>a{animation:rise .45s ease backwards}
+#menu a:nth-child(2){animation-delay:.05s}#menu a:nth-child(3){animation-delay:.1s}#menu a:nth-child(4){animation-delay:.15s}#menu a:nth-child(5){animation-delay:.2s}#menu a:nth-child(n+6){animation-delay:.25s}
+#app>*:not(#gv),.card,details[open]>*:not(summary){animation:rise .5s ease backwards}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.btn,#menu a,.card{transition:transform .2s ease,opacity .35s ease}.btn:active,#menu a:active{transform:scale(.95)}
+.bye{opacity:0!important;transform:translateX(40px)!important;transition:.35s ease!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+<style>
+.grid.phones{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phones .card{border:0;box-shadow:none;background:none;display:flex;flex-direction:column;overflow:visible}
+.phones .card .pic.iph{height:auto;display:block;aspect-ratio:9/19;padding:6px;border-radius:30px;background:#111;box-shadow:0 10px 22px #0003}
+.iph .scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:24px;background:#fff;direction:ltr}
+.iph .scr::before{content:'';position:absolute;top:6px;left:50%;width:34%;height:4.5%;transform:translateX(-50%);background:#111;border-radius:20px;z-index:2}
+.iph .sc.mini{position:absolute;top:0;left:0;width:390px!important;height:823px!important;max-width:none!important;overflow:hidden;transform-origin:0 0;direction:rtl;pointer-events:none}
+.iph .mini *{animation-delay:-100s!important;animation-fill-mode:both!important;transition:none!important}
+.phones .card .b{padding:8px 2px;text-align:center}.phones .card .b .btn{font-size:12px;padding:7px 8px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -275,7 +297,7 @@ function paintNotif(){const w=$('#np');if(!w)return;w.textContent='';const h=el(
   NOTIF.slice(0,30).forEach(x=>{const r=el('div','it');r.append(el('div','',(x.read?'':'● ')+x.text),el('div','note',new Date(x.createdAt).toLocaleString('ar-EG')));const row=el('div','row');
     if(x.ref){const o=el('button','btn alt','فتح');o.type='button';o.onclick=()=>openRef(x);row.appendChild(o)}
     if(!x.read){const m=el('button','btn alt','مقروء');m.type='button';m.onclick=()=>updateDoc(doc(db,'notifications',x.id),{read:true});row.appendChild(m)}
-    r.appendChild(row);w.appendChild(r)})}
+    const rm=el('button','btn alt','حذف');rm.type='button';rm.onclick=async ev=>{ev.stopPropagation();rm.disabled=true;r.classList.add('bye');try{await deleteDoc(doc(db,'notifications',x.id))}catch(e){r.classList.remove('bye');rm.disabled=false;rm.textContent='متحذفش، جرّب تاني'}};row.appendChild(rm);r.appendChild(row);w.appendChild(r)})}
 const can=k=>!!me&&!me.disabled&&left(k)>0;
 const ytid=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m&&m[1]};
 const yt=i=>{const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+i;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block;border-radius:12px';return f};
@@ -381,6 +403,7 @@ function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
     else if(g.editUntil>Date.now()){n.dataset.until=g.editUntil;e.before(n);e.dataset.edit=1}else{n.textContent='انتهت مدة التعديل. كلمنا على واتساب لو عايز تعدّل.';e.replaceWith(n)}}
   if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(id));ev.target.textContent='اتنسخ ✓'};
     const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}await deleteDoc(doc(db,'gifts',id));admin(true)}}
+  if(!adm){const d=el('button','btn alt','حذف التصميم');d.type='button';d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='هيتحذف نهائي، اضغط تاني';setTimeout(()=>{delete d.dataset.s;d.textContent='حذف التصميم'},4000);return}d.disabled=true;try{await deleteDoc(doc(db,'gifts',id));c.classList.add('bye');setTimeout(()=>c.remove(),350)}catch(e){d.disabled=false;d.textContent='متحذفش، جرّب تاني'}};c.querySelector('.b').appendChild(d)}
   if(g.catKey==='WeddingInvitations'){const m=el('a','btn alt','رسايل المدعوين');m.href='#m/'+id;c.querySelector('.b').appendChild(m);if(adm){const k=el('button','btn alt','نسخ لينك العروسين');k.type='button';k.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(wishLink(id));k.textContent='اتنسخ ✓'};c.querySelector('.b').appendChild(k);c.querySelector('.cp').textContent='نسخ لينك المدعوين'}}
   return c}
 
@@ -393,6 +416,8 @@ function home(){
   const st=me&&me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':bal?`<p class="note">رصيدك: ${bal}</p>`:'';
   app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p>${st}<h2>إيه هو <span dir="ltr">Mevro</span>؟</h2><p>منصة بتحوّل ذكرياتكم لهدية رقمية مختلفة: موقع خاص بيكم فيه صوركم وفيديوهاتكم وأغنيتكم ورسالتكم. وللأفراح، دعوات زفاف متحركة بتفتح زي الظرف. كل اللي عليك إنك تبعت اللينك.</p><div class="how"><div><b>١. اختار القسم</b><br>حب، أعياد ميلاد، رأس السنة، أو دعوة زفاف.</div><div><b>٢. ضيف ذكرياتك</b><br>صور وفيديوهات وأغنية ورسالة وتاريخ.</div><div><b>٣. ابعت اللينك</b><br>وحط عليه باسورد لو عايزه خاص.</div></div><h2>اللي هتلاقيه عندنا</h2><div id="ads"></div><div id="mine"></div><section id="pvs" style="margin-top:36px"><h2>جرّب التصميم بنفسك</h2><p class="note">اسحب واختار تصميم وشوفه على الموبايل، ولو عايز تجربه بأسماءكم اضغط تعديل.</p><div id="phw"></div><div class="cw" id="cw"></div><div class="row" style="justify-content:center"><a class="btn" id="pvE" href="#try/gold">تعديل</a><a class="btn alt" id="pvB" href="#cats">شراء</a></div></section><p class="note" style="text-align:center">محتاج مساعدة؟ <a href="${wa('محتاج مساعدة في Mevro')}" target="_blank" rel="noopener">كلمنا على واتساب</a></p><div class="row" style="justify-content:center;margin:28px 0 12px"><a class="btn big" href="#cats">تصفح الأقسام ←</a></div>`;
   if(note){app.insertAdjacentHTML('afterbegin','<div class="free">'+note+'</div>');note=''}
+  // الموبايل في الأول وصور الأقسام في الآخر
+  const ads=$('#ads'),top=$('#pvs');top.style.marginTop='0';app.prepend(...[...app.querySelectorAll(':scope>.free')],top);app.append(ads.previousElementSibling,ads);
   pvInit();
   Object.keys(CATS).forEach(k=>{const f=el('figure','ad');f.innerHTML='<img loading="lazy"><figcaption><b></b><span class="badge" hidden>التصميمات قريبًا</span><p></p></figcaption>';
     const i=f.querySelector('img');i.src=IMG(k);i.alt=CATS[k][0];f.querySelector('b').textContent=CATS[k][0];f.querySelector('.badge').hidden=!SOON[k];f.querySelector('p').textContent=AD[k];$('#ads').appendChild(f)});
@@ -422,15 +447,21 @@ function loginView(){
 }
 
 /* ---------- categories & purchase ---------- */
+// معاينة حقيقية للتصميم جوه شكل موبايل
+function phoneCard(p,key){p.className='pic iph';p.textContent='';p.style.background='';
+  const scr=el('div','scr'),sc=el('div','sc mini'),r=el('div','pvin');r.style.setProperty('--z','1');sc.appendChild(r);scr.appendChild(sc);p.appendChild(scr);sc.inert=true;
+  const keep=LIB;LIB=[];try{renderPV(r,key);sc.querySelectorAll('.wd').forEach(x=>x.classList.add('go'));sc.querySelectorAll('.rv').forEach(x=>x.classList.add('in'));sc.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));sc.querySelectorAll('.ab,.envw').forEach(x=>x.remove())}catch(e){p.textContent=T[key][1]}LIB=keep;clearInterval(timer);
+  new ResizeObserver(()=>{if(scr.clientWidth)sc.style.transform=`scale(${scr.clientWidth/390})`}).observe(scr)}
 function catView(k){
   if(!CATS[k]){location.hash='';return}
   const ds=Object.keys(DES).filter(d=>DES[d]===k),pr=PRICES[k]||[];
   app.innerHTML=`<img class="ban" src="${IMG(k)}" alt="${CATS[k][0]}"><h2>${CATS[k][0]}</h2><h2 style="font-size:20px;color:var(--pink)">التصميمات</h2><div class="grid" id="ds"></div><h2 style="font-size:20px;color:var(--pink)">الأسعار</h2><div class="chips row" id="pr"></div><div class="free" id="tot" hidden></div><div id="pb"></div>`;
+  $('#ds').classList.add('phones');
   if(!ds.length)$('#ds').outerHTML='<p class="note">تصميمات القسم ده بتتضاف قريبًا.</p>';
   ds.forEach(d=>{const t=T[d],c=el('div','card');c.innerHTML='<div class="pic"></div><div class="b"><b></b><a class="btn"></a></div>';
     const p=c.querySelector('.pic');p.style.background=t[2];p.style.color=t[3];p.style.fontWeight='900';p.textContent=t[0];if(t[5])p.innerHTML=t[5];c.querySelector('b').textContent='تصميم '+t[0];
     const a=c.querySelector('a'),ok=left(k)>0;a.textContent=ok?'اعمل هديتك بالتصميم ده':'اختار باقة الأول';a.href=ok?'#e/new/'+d:'#c/'+k;
-    if(!ok)a.onclick=e=>{e.preventDefault();$('#pr').scrollIntoView({behavior:'smooth'})};$('#ds').appendChild(c)});
+    if(!ok)a.onclick=e=>{e.preventDefault();$('#pr').scrollIntoView({behavior:'smooth'})};$('#ds').appendChild(c);phoneCard(p,d)});
   pr.forEach(({n,p})=>{const b=el('button','',lab(k,n)+' — '+p+' جنيه');b.type='button';
     b.onclick=()=>{[...$('#pr').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const t=$('#tot');t.hidden=false;t.textContent='الإجمالي: '+p+' جنيه';
       const s=$('#pb');s.textContent='';const g=el('button','btn','اشتراك');g.type='button';g.onclick=()=>payView(k,n,p);s.appendChild(g)};$('#pr').appendChild(b)})
@@ -758,7 +789,7 @@ setTimeout(()=>{const s=$('#splash');s&&s.remove()},3000);
 try{
   const fb=initializeApp(CFG);auth=getAuth(fb);db=getFirestore(fb);
   addEventListener('hashchange',route);
-  onAuthStateChanged(auth,async()=>{await Promise.all([loadMe().catch(()=>{me=null}),loadPrices()]);if(isAdmin()&&!unsub){unsub=onSnapshot(query(collection(db,'notifications'),orderBy('createdAt','desc')),x=>{NOTIF=x.docs.map(d=>({id:d.id,...d.data()}));renderBell();paintNotif()},()=>{})}else if(!isAdmin()&&unsub){unsub();unsub=null;NOTIF=[]}
+  onAuthStateChanged(auth,async()=>{await Promise.all([loadMe().catch(()=>{me=null}),loadPrices()]);if(isAdmin()&&!unsub){unsub=onSnapshot(query(collection(db,'notifications'),orderBy('createdAt','desc')),x=>{const old=Date.now()-30*864e5;x.docs.forEach(d=>{if(d.data().createdAt<old)deleteDoc(d.ref).catch(()=>{})});NOTIF=x.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n.createdAt>=old);renderBell();paintNotif()},()=>{})}else if(!isAdmin()&&unsub){unsub();unsub=null;NOTIF=[]}
   renderNav();route()});
 }catch(e){
   const c=e&&e.code||'';app.innerHTML='<h2>حصلت مشكلة في تشغيل الموقع</h2><p>راجع إعدادات Firebase.</p><p dir="ltr" style="opacity:.7"></p>';app.querySelector('p+p').textContent=c||String(e)
