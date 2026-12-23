@@ -277,6 +277,7 @@ addEventListener('click',e=>{const s=e.target.closest('.strip>summary');if(!s)re
   const closing=d.open;if(!closing)d.open=true;const h=c.offsetHeight+'px',shut={height:'0px',opacity:0,transform:'scale(.85) translateY(-12px)'},full={height:h,opacity:1,transform:'none'};
   const a=c.animate(closing?[full,shut]:[shut,full],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?1:450,easing:'cubic-bezier(.2,.9,.3,1.1)'});a.onfinish=a.oncancel=()=>{if(closing)d.open=false;delete d.dataset.busy}});
 </script>
+<style>.gb-act{display:flex;justify-content:center;gap:10px;margin-top:6px}.gb-act button{border:1px solid #0002;background:#ffffffaa;border-radius:20px;padding:2px 12px;font:600 13px 'Cairo',sans-serif;color:inherit;cursor:pointer}.gb-card{overflow-y:auto}</style>
 </head>
 <body>
 <div class="wrap">
@@ -586,9 +587,19 @@ function wedExtraForm(box,o,changed){const lace=o.theme==='lace'||location.hash.
 
 /* ---------- wedding: guest messages ---------- */
 const GB_MAX=80;
+// لايك لأي حد، وحذف للعروسين
+function gbActions(c,m,box,list){const{id,pv,del}=box._ctx,row=el('div','gb-act'),key='like_'+id+'_'+m.id,
+  mk=fn=>{const b=el('button');b.type='button';b.onpointerdown=b.onpointerup=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();fn(b)};row.appendChild(b);return b};
+  let mine=false;try{mine=!pv&&!!localStorage.getItem(key)}catch(e){}
+  const show=b=>{b.textContent=(mine?'❤️ ':'🤍 ')+(m.likes||0);b.setAttribute('aria-pressed',mine);b.setAttribute('aria-label','لايك')};
+  show(mk(async b=>{if(b.disabled)return;b.disabled=true;const d=mine?-1:1,apply=v=>{mine=v>0?d>0:d<0;m.likes=Math.max(0,(m.likes||0)+v);show(b)};apply(d);b.animate([{transform:'scale(1)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:400});
+    try{if(!pv&&m.id){await updateDoc(doc(db,'gifts',id,'messages',m.id),{likes:increment(d)});try{mine?localStorage.setItem(key,1):localStorage.removeItem(key)}catch(e){}}}catch(e){mine=d<0;m.likes=Math.max(0,m.likes-d);show(b)}b.disabled=false}));
+  if(del&&m.id){const x=mk(async b=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='اضغط تاني للمسح';setTimeout(()=>{delete b.dataset.s;b.textContent='مسح'},3500);return}b.disabled=true;
+    try{await deleteDoc(doc(db,'gifts',id,'messages',m.id));poof(c);setTimeout(()=>{const i=list.indexOf(m);if(i>-1)list.splice(i,1);gbSlider(box,list)},450)}catch(e){b.disabled=false;b.textContent='متمسحتش'}});x.textContent='مسح'}
+  c.appendChild(row)}
 function gbSlider(box,list){box.textContent='';const n=list.length;if(!n){box.appendChild(el('p','gb-note','لسه مفيش رسايل.'));return}
   const stage=el('div','gb-stage');stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','رسايل المدعوين، اسحب يمين وشمال');box.appendChild(stage);
-  const cards=list.map((m,i)=>{const c=el('figure','gb-card');c.append(el('b','',m.name),el('p','',m.text));c.onclick=()=>{if(!moved){idx=i;draw(0)}};stage.appendChild(c);return c});
+  const cards=list.map((m,i)=>{const c=el('figure','gb-card');c.append(el('b','',m.name),el('p','',m.text));if(box._ctx)gbActions(c,m,box,list);c.onclick=()=>{if(!moved){idx=i;draw(0)}};stage.appendChild(c);return c});
   const count=el('div','gb-note');count.dir='ltr';box.appendChild(count);
   let idx=0,x0=null,dx=0,moved=false;
   const draw=drag=>cards.forEach((c,i)=>{let o=i-idx;if(n>2){o=((o%n)+n)%n;if(o>n/2)o-=n}o+=drag;const a=Math.abs(o),jump=c._o!==undefined&&Math.abs(o-c._o)>1.5;c._o=o;
@@ -601,19 +612,20 @@ function gbSlider(box,list){box.textContent='';const n=list.length;if(!n){box.ap
   stage.onpointerup=end;stage.onpointercancel=()=>{dx=0;end()};
   stage.onkeydown=e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)};draw(0)}
 // رسايل المعازيم تحت الفورم: ٣ كروت واللي في النص أكبر
-function gbWall(x,id,pv){const box=el('div','gb-wall');x.appendChild(box);
+function gbWall(x,id,pv,owner){const box=el('div','gb-wall');x.appendChild(box);
   let list=pv?[{name:'أحمد علي',text:'ألف مبروك وربنا يتمم بخير'},{name:'منى سمير',text:'بارك الله لكما وجمع بينكما في خير'},{name:'كريم حسن',text:'فرحنالكم من قلبنا 🤍'}]:[];
-  if(pv)gbSlider(box,list);else getDocs(query(collection(db,'gifts',id,'messages'),orderBy('createdAt','desc'))).then(q=>{const have=new Set(list.map(m=>m.name+m.text));list=list.concat(q.docs.map(d=>d.data()).filter(m=>!have.has(m.name+m.text)));gbSlider(box,list)}).catch(()=>{});
+  const me=auth.currentUser;box._ctx={id,pv,del:!pv&&!!me&&(isAdmin()||me.uid===owner)};
+  if(pv)gbSlider(box,list);else getDocs(query(collection(db,'gifts',id,'messages'),orderBy('createdAt','desc'))).then(q=>{const have=new Set(list.map(m=>m.name+m.text));list=list.concat(q.docs.map(d=>({id:d.id,...d.data()})).filter(m=>!have.has(m.name+m.text)));gbSlider(box,list)}).catch(()=>{});
   return m=>{list.unshift(m);gbSlider(box,list)}}
 function guestbook(wd,g,id,pv){const x=el('section','ws rv gbk');x.dataset.k='book';x.innerHTML=ORN+'<div class="gb-title">سيبولنا رسالة</div><div class="gb-form"><input class="gb-name" maxlength="40" placeholder="اسمك (ثنائي)" aria-label="اسمك ثنائي" autocomplete="name"><textarea class="gb-text" rows="3" maxlength="'+GB_MAX+'" placeholder="اكتب مباركتك للعروسين" aria-label="رسالتك"></textarea><div class="gb-note gb-count" dir="ltr">0 / '+GB_MAX+'</div><button type="button" class="gb-send">ابعت الرسالة</button><div class="gb-note gb-msg" role="status"></div></div>';wd.querySelector('footer').before(x);
   const q=c=>x.querySelector(c),name=q('.gb-name'),text=q('.gb-text'),btn=q('.gb-send'),msg=q('.gb-msg');
-  const addMsg=gbWall(x,id,pv);
+  const addMsg=gbWall(x,id,pv,g.ownerUid);
   if(g._wish){q('.gb-form').remove();q('.gb-title').textContent='رسايل المدعوين';return}
   text.oninput=()=>q('.gb-count').textContent=text.value.length+' / '+GB_MAX;
   btn.onclick=async()=>{const n=name.value.trim().replace(/\s+/g,' '),t=text.value.trim();
     if(n.split(' ').length<2){msg.textContent='اكتب اسمك ثنائي.';return}if(!t){msg.textContent='اكتب رسالتك الأول.';return}
     btn.disabled=true;msg.textContent='بنبعت…';
-    try{if(!pv)await setDoc(doc(db,'gifts',id,'messages',rid()),{name:n.slice(0,40),text:t.slice(0,GB_MAX),createdAt:Date.now()});addMsg({name:n.slice(0,40),text:t.slice(0,GB_MAX)});name.value=text.value='';q('.gb-count').textContent='0 / '+GB_MAX;msg.textContent='رسالتك وصلت للعروسين 🤍'}catch(e){msg.textContent='الرسالة ماتبعتتش، جرّب تاني.'}btn.disabled=false}}
+    try{const mid=rid();if(!pv)await setDoc(doc(db,'gifts',id,'messages',mid),{name:n.slice(0,40),text:t.slice(0,GB_MAX),createdAt:Date.now()});addMsg({id:mid,name:n.slice(0,40),text:t.slice(0,GB_MAX)});name.value=text.value='';q('.gb-count').textContent='0 / '+GB_MAX;msg.textContent='رسالتك وصلت للعروسين 🤍'}catch(e){msg.textContent='الرسالة ماتبعتتش، جرّب تاني.'}btn.disabled=false}}
 /* the couple's private page: messages only */
 const wishLink=id=>location.origin+location.pathname+'#m/'+id;
 async function viewWishes(id){
