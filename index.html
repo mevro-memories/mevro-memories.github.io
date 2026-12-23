@@ -245,6 +245,7 @@ label.ck-n{display:flex;align-items:center;gap:10px;font-weight:400}label.ck-n i
 .strip>summary::-webkit-details-marker{display:none}.strip>summary::after{content:'▾';transition:transform .3s}.strip[open]>summary::after{transform:rotate(180deg)}
 .strip>.card{margin-top:10px}
 </style>
+<style>.wd.lace .lc-dark .c2 b,.wd.lace .lc-dark .c2 span{color:#5E1F2E!important}.wd.lace .lc-dark .c2 div{background:#fffdf7;border-color:#A9787F}</style>
 </head>
 <body>
 <div class="wrap">
@@ -421,14 +422,16 @@ const SOON={Birthdays:1,NewYear:1};
 function home(){
   const bal=me?Object.keys(CATS).filter(k=>left(k)).map(k=>CATS[k][0]+' '+left(k)).join(' · '):'';
   const st=me&&me.pending?'<p class="note">طلب اشتراكك قيد المراجعة، هيتفعل أول ما نتأكد من التحويل.</p>':bal?`<p class="note">رصيدك: ${bal}</p>`:'';
-  app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p>${st}<h2>إيه هو <span dir="ltr">Mevro</span>؟</h2><p>منصة بتحوّل ذكرياتكم لهدية رقمية مختلفة: موقع خاص بيكم فيه صوركم وفيديوهاتكم وأغنيتكم ورسالتكم. وللأفراح، دعوات زفاف متحركة بتفتح زي الظرف. كل اللي عليك إنك تبعت اللينك.</p><div class="how"><div><b>١. اختار القسم</b><br>حب، أعياد ميلاد، رأس السنة، أو دعوة زفاف.</div><div><b>٢. ضيف ذكرياتك</b><br>صور وفيديوهات وأغنية ورسالة وتاريخ.</div><div><b>٣. ابعت اللينك</b><br>وحط عليه باسورد لو عايزه خاص.</div></div><h2>اللي هتلاقيه عندنا</h2><div id="ads"></div><div id="mine"></div><section id="pvs" style="margin-top:36px"><h2>جرّب التصميم بنفسك</h2><p class="note">اسحب واختار تصميم وشوفه على الموبايل، ولو عايز تجربه بأسماءكم اضغط تعديل.</p><div id="phw"></div><div class="cw" id="cw"></div><div class="row" style="justify-content:center"><a class="btn" id="pvE" href="#try/gold">تعديل</a><a class="btn alt" id="pvB" href="#cats">شراء</a></div></section><p class="note" style="text-align:center">محتاج مساعدة؟ <a href="${wa('محتاج مساعدة في Mevro')}" target="_blank" rel="noopener">كلمنا على واتساب</a></p><div class="row" style="justify-content:center;margin:28px 0 12px"><a class="btn big" href="#cats">تصفح الأقسام ←</a></div>`;
+  app.innerHTML=`<h1><span dir="ltr">Mevro</span>.. الهدية اللي معاكم دايمًا</h1><p class="lead">موقع فيه كل اللي بينكم: صوركم، فيديوهاتكم، أغنيتكم، رسايلكم، وعداد بيقولكم بقالكم قد إيه مع بعض. بباسورد ليكم انتو بس.</p>${st}<h2>إيه هو <span dir="ltr">Mevro</span>؟</h2><p>منصة بتحوّل ذكرياتكم لهدية رقمية مختلفة: موقع خاص بيكم فيه صوركم وفيديوهاتكم وأغنيتكم ورسالتكم. وللأفراح، دعوات زفاف متحركة بتفتح زي الظرف. كل اللي عليك إنك تبعت اللينك.</p><div class="how"><div><b>١. اختار القسم</b><br>حب، أعياد ميلاد، رأس السنة، أو دعوة زفاف.</div><div><b>٢. ضيف ذكرياتك</b><br>صور وفيديوهات وأغنية ورسالة وتاريخ.</div><div><b>٣. ابعت اللينك</b><br>وحط عليه باسورد لو عايزه خاص.</div></div><h2>اللي هتلاقيه عندنا</h2><div id="ads"></div><section id="pvs" style="margin-top:36px"><h2>جرّب التصميم بنفسك</h2><p class="note">اسحب واختار تصميم وشوفه على الموبايل، ولو عايز تجربه بأسماءكم اضغط تعديل.</p><div id="phw"></div><div class="cw" id="cw"></div><div class="row" style="justify-content:center"><a class="btn" id="pvE" href="#try/gold">تعديل</a><a class="btn alt" id="pvB" href="#cats">شراء</a></div></section><p class="note" style="text-align:center">محتاج مساعدة؟ <a href="${wa('محتاج مساعدة في Mevro')}" target="_blank" rel="noopener">كلمنا على واتساب</a></p><div class="row" style="justify-content:center;margin:28px 0 12px"><a class="btn big" href="#cats">تصفح الأقسام ←</a></div>`;
   if(note){app.insertAdjacentHTML('afterbegin','<div class="free">'+note+'</div>');note=''}
   const top=$('#pvs');top.style.marginTop='24px';app.querySelector('.how').after(top);
   pvInit();
   Object.keys(CATS).forEach(k=>{const f=el('figure','ad');f.innerHTML='<img loading="lazy"><figcaption><b></b><span class="badge" hidden>التصميمات قريبًا</span><p></p></figcaption>';
     const i=f.querySelector('img');i.src=IMG(k);i.alt=CATS[k][0];f.querySelector('b').textContent=CATS[k][0];f.querySelector('.badge').hidden=!SOON[k];f.querySelector('p').textContent=AD[k];$('#ads').appendChild(f)});
-  const u=auth.currentUser;if(u&&!isAdmin())getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{const m=$('#mine');if(!m||!q.size)return;m.innerHTML='<h2>هدايتك</h2>';q.forEach(d=>{const g=d.data(),x=el('details','strip');x.append(el('summary','',(g.n1||'؟')+' 💕 '+(g.n2||'؟')),gcard(d.id,g,false));m.appendChild(x)})}).catch(()=>{})
 }
+function giftsView(){app.innerHTML='<h2>مخزون هداياك</h2><div id="mine"><p class="note">بنحمّل هداياك...</p></div>';const m=$('#mine'),u=auth.currentUser;
+  if(!u){m.innerHTML='<p class="note">سجّل دخول الأول عشان تشوف هداياك.</p><a class="btn" href="#login">سجّل دخول</a>';m.querySelector('a').onclick=()=>{afterLogin='#gifts'};return}
+  getDocs(query(collection(db,'gifts'),where('ownerUid','==',u.uid))).then(q=>{if(!m.isConnected)return;m.textContent=q.size?'':'لسه معملتش هدايا.';q.forEach(d=>{const g=d.data(),x=el('details','strip');x.append(el('summary','',(g.n1||'؟')+' 💕 '+(g.n2||'؟')),gcard(d.id,g,false));m.appendChild(x)})}).catch(()=>{m.textContent='معرفناش نحمّل هداياك، جرّب تاني.'})}
 function catsView(){app.innerHTML='<h2>الأقسام</h2><div id="cl"></div>';Object.keys(CATS).forEach(k=>{const a=el('a','catimg');a.href='#c/'+k;const pr=(PRICES[k]||[]).map(x=>x.p);a.innerHTML='<img loading="lazy" alt=""><span class="note"></span>';const i=a.querySelector('img');i.src=IMG(k);i.alt=CATS[k][0];a.querySelector('span').textContent=pr.length?'بتبدأ من '+Math.min(...pr)+' جنيه':'';$('#cl').appendChild(a)})}
 
 /* ---------- login ---------- */
@@ -783,12 +786,14 @@ function route(){clean();$('#menu').hidden=true;$('#np').hidden=true;window.scro
   else if(h==='admin'||h==='owner')admin();
   else if(h==='login'){if(auth.currentUser){const n=afterLogin;afterLogin='';location.hash=n||''}else loginView()}
   else if(p[0]==='try'&&p[1])tryView(p[1]);
+  else if(h==='gifts')giftsView();
   else if(h==='cats')catsView();
   else if(p[0]==='c'&&p[1])catView(p[1]);
   else if(h==='sub')location.hash='';
   else if(h==='account')acctView();
   else home()}
 const mn=$('#menu');[['','الرئيسية'],['cats','كل الأقسام'],...Object.keys(CATS).map(k=>['c/'+k,CATS[k][0]])].forEach(([h,t])=>{const a=el('a','',t);a.href='#'+h;mn.appendChild(a)});
+{const a=el('a','','مخزون هداياك');a.href='#gifts';mn.appendChild(a)}
 document.addEventListener('click',e=>{const n=$('#np');if(n&&!n.hidden&&!e.target.closest('#np,#bell'))n.hidden=true});
 $('#mb').onclick=()=>{mn.hidden=!mn.hidden;$('#mb').setAttribute('aria-expanded',String(!mn.hidden))};
 setTimeout(()=>{const s=$('#splash');s&&s.remove()},3000);
