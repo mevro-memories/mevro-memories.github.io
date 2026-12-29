@@ -710,6 +710,31 @@ function nyIntro(box,g,year,done){
       if(r.y<=r.ty+4){R.splice(i,1);for(let k=0;k<70;k++){const a=Math.random()*6.283,v=Math.random()*3.2+.4;P.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col:r.col})}}}
     for(let i=P.length;i--;){const q=P[i];q.x+=q.vx;q.y+=q.vy;q.vx*=.975;q.vy=q.vy*.975+.03;q.l-=.012;if(q.l<=0){P.splice(i,1);continue}c.globalAlpha=q.l;c.fillStyle=q.col;c.beginPath();c.arc(q.x,q.y,1.8,0,6.283);c.fill()}};
   requestAnimationFrame(frame)}
+/* ---------- new year music: waiting song, fade out, celebration song ---------- */
+const NY_SONGS=[{title:'كريسماس برازيلي',file:'christmas-brazil.mp3'}];
+const nyTracks=g=>({intro:g.nyIntro!==undefined?g.nyIntro:(g.song&&g.song.yt?'':NY_SONGS[0].file),after:g.nyAfter!==undefined?g.nyAfter:((g.song&&g.song.file)||'')});
+const needsTap=g=>g.theme==='eve'?!!(nyTracks(g).intro||nyTracks(g).after)||hasSong(g):hasSong(g);
+function nyMusic(box,g,auto,target){const{intro,after}=nyTracks(g);if(!intro&&!after)return;
+  const a=new Audio(),b=el('button','ny-music','♪'),end=+target||0;let phase='',off=false,ctx=null,gain=null;aud=a;a.loop=true;a.preload='auto';b.type='button';b.setAttribute('aria-label','تشغيل أو إيقاف الموسيقى');box.appendChild(b);
+  /* iPhone ignores audio.volume, so the fade goes through WebAudio (same-site files only) */
+  const wire=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!ctx&&C&&![intro,after].some(f=>/^https?:/i.test(f))){try{if(navigator.audioSession)navigator.audioSession.type='playback';ctx=new C();gain=ctx.createGain();ctx.createMediaElementSource(a).connect(gain);gain.connect(ctx.destination)}catch(e){ctx=gain=null}}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
+  const level=v=>{if(gain)gain.gain.value=v;else a.volume=v};
+  const play=()=>{if(off||!a.getAttribute('src'))return;wire();a.play().catch(()=>{})};
+  const step=()=>{const left=end-Date.now(),p=left>0?'intro':'after';
+    if(p!==phase){phase=p;const f=p==='intro'?intro:after;a.pause();level(1);if(f){a.src=encodeURI(f);if(auto)play()}else a.removeAttribute('src');b.hidden=!f}
+    if(p==='intro')level(Math.max(0,Math.min(1,left/3000)))};
+  b.onclick=()=>{if(a.paused){off=false;play()}else{off=true;a.pause()}};a.onplay=()=>b.classList.add('on');a.onpause=()=>b.classList.remove('on');
+  step();const t=setInterval(()=>{if(!box.isConnected||aud!==a){clearInterval(t);a.pause();if(ctx)ctx.close().catch(()=>{});return}step()},100)}
+function nyMusicFields(c){const at=$('#eP').previousElementSibling,now=nyTracks(c);
+  [$('#sN'),$('#sY'),$('#sC')].forEach(x=>{if(!x)return;const p=x.previousElementSibling;if(p&&p.tagName==='LABEL')p.style.display='none';x.style.display='none'});
+  [...app.querySelectorAll('label')].filter(l=>/الأغنية/.test(l.textContent)).forEach(l=>{l.style.display='none';const n=l.nextElementSibling;if(n&&n.tagName!=='LABEL')n.style.display='none'});
+  [['nI','موسيقى العدّاد (بتتعاد لحد السنة الجديدة)',now.intro],['nA','موسيقى بعد ما السنة تبدأ',now.after]].forEach(([id,title,val])=>{
+    const l=el('label','',title),r=el('div','dr'),sel=document.createElement('select'),btn=el('button','btn alt','▶');sel.id=id;btn.type='button';btn.setAttribute('aria-label','اسمع');l.htmlFor=id;r.append(sel,btn);at.before(l,r);
+    const fill=()=>{const v=sel.options.length?sel.value:val;sel.textContent='';const list=[{title:'من غير',file:''},...NY_SONGS,...LIB.filter(t=>t.file&&!NY_SONGS.some(n=>n.file===t.file))];if(v&&!list.some(t=>t.file===v))list.push({title:v,file:v});list.forEach(t=>{const o=el('option','',t.title);o.value=t.file;sel.appendChild(o)});sel.value=v};
+    fill();loadLib().then(fill);
+    const stop=()=>{if(aud){aud.pause();aud=null}btn.textContent='▶'};sel.onchange=stop;
+    btn.onclick=()=>{const was=btn.textContent==='■';stop();app.querySelectorAll('#nI+button,#nA+button').forEach(x=>x.textContent='▶');if(was||!sel.value)return;aud=new Audio(encodeURI(sel.value));btn.textContent='■';aud.onended=stop;aud.play().catch(()=>{btn.textContent='▶'})}})}
+
 function eveView(root,g,o){const target=new Date(g.metAt),year=isNaN(target)?2027:target.getFullYear()+(target.getMonth()===11?1:0);
   root.innerHTML='<div class="nye"><div class="ny-sky"></div><section class="ny-gate"><div class="ny-year"></div><div class="ny-small">رأس السنة</div><h2 class="ny-h">فاضل على السنة الجديدة</h2><div class="ny-clock"></div><p class="ny-note"></p></section><div class="ny-more" hidden></div></div>';
   const q=c=>root.querySelector(c),box=q('.nye'),more=q('.ny-more'),clock=q('.ny-clock');q('.ny-year').textContent=year;
@@ -740,8 +765,8 @@ function eveView(root,g,o){const target=new Date(g.metAt),year=isNaN(target)?202
     if(g.n1)end.appendChild(el('p','ny-from','من '+g.n1));
     const y=ask.getBoundingClientRect().top-box.getBoundingClientRect().top+140;[0,350,700].forEach((t,i)=>setTimeout(()=>box.isConnected&&burst(box,[50,22,78][i],y+[0,90,40][i]),t))};
   /* music */
-  const sg=g.song;if(sg&&sg.yt){const w=el('div','ny-yt');w.appendChild(ytA(sg.yt,o.auto));more.appendChild(w)}
-  if(sg&&sg.file){const a=new Audio(encodeURI(sg.file)),b=el('button','ny-music','♪');a.loop=true;aud=a;b.type='button';b.setAttribute('aria-label','تشغيل أو إيقاف الأغنية');b.onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();a.onplay=()=>b.classList.add('on');a.onpause=()=>b.classList.remove('on');box.appendChild(b);if(o.auto)a.play().catch(()=>{})}
+  const sg=g.song;if(sg&&sg.yt&&!nyTracks(g).intro&&!nyTracks(g).after){const w=el('div','ny-yt');w.appendChild(ytA(sg.yt,o.auto));more.appendChild(w)}
+  if(!o.pv)nyMusic(box,g,o.auto,target);
   if(o.pv){more.hidden=false}
   tick();
   if(target>Date.now()){timer=setInterval(()=>{if(!box.isConnected){clearInterval(timer);return}tick()},1000);
@@ -771,8 +796,8 @@ async function viewGift(id){
   const t=T[g.theme]||T.lavender;app.innerHTML='<div id="gv"></div>';const gv=$('#gv');gv.classList.add(g.theme);
   gv.style.setProperty('--gb',t[2]);gv.style.setProperty('--gi',t[3]);gv.style.setProperty('--ga',t[4]);
   if(g.pw){gv.innerHTML='<div class="page"><div style="font-size:48px">🔒</div><h2>الهدية دي بباسورد</h2><input id="lk" type="password" aria-label="الباسورد"><div class="err" id="lkE"></div><button class="btn" id="lkB">افتح</button></div>';
-    $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw){if(hasSong(g)&&g.catKey!=='WeddingInvitations')tapOpen('اضغط لفتح الهدية',()=>render(true));else render()}else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
-  if(hasSong(g)&&g.catKey!=='WeddingInvitations')tapOpen('اضغط لفتح الهدية',()=>render(true));else render();
+    $('#lkB').onclick=async()=>{if(await sha($('#lk').value)===g.pw){if(needsTap(g)&&g.catKey!=='WeddingInvitations')tapOpen('اضغط لفتح الهدية',()=>render(true));else render()}else $('#lkE').textContent='الباسورد غلط، جرب تاني.'};return}
+  if(needsTap(g)&&g.catKey!=='WeddingInvitations')tapOpen('اضغط لفتح الهدية',()=>render(true));else render();
   function render(auto){
     if(g.catKey==='WeddingInvitations'){wedding(gv,g,id);return}
     if(g.theme==='eve'){const me_=auth.currentUser;eveView(gv,g,{auto,owner:!!me_&&(isAdmin()||me_.uid===g.ownerUid)})}else giftBody(gv,g,auto,document.body);
@@ -1111,7 +1136,7 @@ async function edit(id,theme){
   <label>الباسورد</label><input id="eP" maxlength="30" placeholder="${fresh?'سيبه فاضي لو مش عايز':'سيبه فاضي لو مش عايز تغيّره'}">
   <div class="err" id="eE"></div><div class="row"><button class="btn" id="sv">حفظ</button><a class="btn alt" href="#">رجوع</a></div><div id="done"></div>`;
   const eve=cur.theme==='eve',mx=eve?12:MAXP;if(eve){const lab_=(id,t)=>{$(id).previousElementSibling.textContent=t};lab_('#e1','من');lab_('#e2','إلى');lab_('#eD','موعد رأس السنة (العدّاد بيعد لحده)');lab_('#eM','رسالتك (بتظهر على ورقة أول ما السنة تبدأ)');lab_('#fP','صوركم (لحد 12 صورة، ولو سبت الحكاية فاضية هيتكتب اسم الشهر)');[$('#yV').parentElement.previousElementSibling,$('#yV').parentElement,$('#lV')].forEach(x=>x.style.display='none');if(!cur.metAt)cur.metAt=isoL(new Date(new Date().getFullYear()+1,0,1))}
-  $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;if(cur.catKey==='WeddingInvitations'){wedEdit(cur);const x=el('div');$('#eP').previousElementSibling.before(x);wedExtraForm(x,cur,()=>{});x.id='wx';const ry=el('div');ry.id='ry';x.after(ry);const P=$('#eP');P.style.display=P.previousElementSibling.style.display='none'}libUI(cur);if(cur.catKey==='WeddingInvitations')songPicker();if(cur.editUntil&&!isAdmin()){app.insertAdjacentHTML('afterbegin','<div class="free ew" data-until="'+cur.editUntil+'"></div>');ewTick()}
+  $('#eT').value=cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;if(cur.catKey==='WeddingInvitations'){wedEdit(cur);const x=el('div');$('#eP').previousElementSibling.before(x);wedExtraForm(x,cur,()=>{});x.id='wx';const ry=el('div');ry.id='ry';x.after(ry);const P=$('#eP');P.style.display=P.previousElementSibling.style.display='none'}(eve?nyMusicFields(cur):libUI(cur));if(cur.catKey==='WeddingInvitations')songPicker();if(cur.editUntil&&!isAdmin()){app.insertAdjacentHTML('afterbegin','<div class="free ew" data-until="'+cur.editUntil+'"></div>');ewTick()}
   if(cur.song){$('#sN').value=cur.song.name||'';$('#sY').value=cur.song.yt?'https://youtu.be/'+cur.song.yt:''}
   const chips=()=>{const c=$('#chips');c.textContent='';Object.keys(T).filter(k=>(DES[k]||'Love')===cur.catKey).forEach(k=>{const b=el('button',cur.theme===k?'sel':'',(T[k][1]+' '+T[k][0]).trim());b.type='button';b.onclick=()=>{cur.theme=k;chips()};c.appendChild(b)});if($('#ry')){const ro=cur.theme==='shaadi'||cur.theme==='masry';royalForm($('#ry'),cur);$('#ry').hidden=!ro;$('#wx').hidden=ro}};chips();
   const list=(box,arr)=>{box.textContent='';arr.forEach((it,i)=>{const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url}
@@ -1126,7 +1151,7 @@ async function edit(id,theme){
     $('#sv').disabled=true;E.textContent='بنحفظ…';
     try{cur.title=$('#eT').value||'Mevro';cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;cur.msg=$('#eM').value;if(cur.catKey==='WeddingInvitations'){cur.venue=$('#eV').value.trim();const mu=$('#eU').value.trim();if(mu&&!/^https:\/\//i.test(mu)){E.textContent='رابط الخريطة لازم يبدأ بـ https://';$('#sv').disabled=false;return}cur.mapsUrl=mu;cur.videos=[]}
       const pw=$('#eP').value;if(pw)cur.pw=await sha(pw);
-      const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover,lf=$('#sL')?$('#sL').value:'',lt=lf&&(LIB.find(t=>t.file===lf)||{}).title;cur.song=(sn||sid||cov||lf)?{name:sn||lt||'أغنيتنا',yt:lf?null:(sid||null),file:lf||null,cover:cov||null}:null;
+      const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover,lf=$('#sL')?$('#sL').value:'',lt=lf&&(LIB.find(t=>t.file===lf)||{}).title;cur.song=(sn||sid||cov||lf)?{name:sn||lt||'أغنيتنا',yt:lf?null:(sid||null),file:lf||null,cover:cov||null}:null;if(cur.theme==='eve'&&$('#nI')){cur.nyIntro=$('#nI').value;cur.nyAfter=$('#nA').value;cur.song=null}
       const data={...cur,ownerUid:cur.ownerUid||u.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
       if(JSON.stringify(data).length>950000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
       const gr=doc(db,'gifts',cur.id);
