@@ -379,10 +379,10 @@ addEventListener('click',e=>{const s=e.target.closest('.strip>summary');if(!s)re
 <style>
 .wd.ward{background:repeating-linear-gradient(0deg,#0000 0 2px,#8a7a6a0b 2px 3px),#FAF6F0!important;color:#77766F!important;overflow:hidden;position:relative}
 .ward .cr{display:none}.ward .ws{background:transparent}.ward .sm,.ward .tm,.ward .c2 b{color:#6E1F28}
-.ward .pg{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px;box-sizing:border-box;font-family:'Amiri',serif;overflow:hidden}
-.pvin .ward .pg,.pvin.ward .pg{min-height:786px}
+.ward .pg{border:0;border-radius:0;background:none;box-shadow:none;margin:0;width:100%;position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:130px 20px 150px;box-sizing:border-box;font-family:'Amiri',serif;overflow:hidden}
+.pvin .ward .pg,.pvin.ward .pg{border:0;border-radius:0;background:none;box-shadow:none;margin:0;width:100%;min-height:786px}
 .ward .pg p{margin:0;font-size:21px;line-height:2}.ward .pg h2{margin:6px 0;font:700 40px/1.6 'Aref Ruqaa',serif;color:#85847c}
-.ward .wn{font:700 clamp(56px,18vw,82px)/1.15 'Aref Ruqaa',serif;color:#6E1F28;margin:8px 0}.ward .wn.b{color:#9A9B90}
+.ward .wnm{font:700 clamp(56px,18vw,82px)/1.15 'Aref Ruqaa',serif;color:#6E1F28;margin:8px 0}.ward .wnm.b{color:#9A9B90}
 .ward .t{position:relative;z-index:2;opacity:0}.ward .pg.in .t{animation:wtx 1.1s ease both;animation-delay:calc(1s + var(--i)*.6s)}
 @keyframes wtx{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .ward .cl{position:absolute;width:62%;max-width:270px;opacity:0;pointer-events:none}
@@ -409,6 +409,7 @@ addEventListener('click',e=>{const s=e.target.closest('.strip>summary');if(!s)re
 .envw.ward .glow{position:absolute;left:50%;top:50%;width:40vmax;height:40vmax;margin:-20vmax;border-radius:50%;background:radial-gradient(circle,#FFFDF6 35%,#FBF6EAcc 55%,#FBF6EA00 72%);transform:scale(0);z-index:4}
 .envw.ward.open .fl2{transform:rotateX(175deg)}.envw.ward.open .seal,.envw.ward.open .hint{opacity:0;animation:none}
 .envw.ward.open .glow{animation:wglow 1.1s .5s ease-in both}@keyframes wglow{to{transform:scale(7)}}
+.ph .envw.ward .seal{width:74px;height:74px;font-size:21px}.ph .envw.ward .hint{font-size:13px}
 @media(prefers-reduced-motion:reduce){.ward .t,.ward .cl{opacity:1;animation:none!important}.ward .sw,.ward .pt3{animation:none!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
@@ -573,7 +574,7 @@ function settle(r){r.querySelectorAll('.rv').forEach(x=>{x.style.transition='non
 function tryView(key){const dk=[...CIR,...DK].find(x=>x[0]===key);if(!dk){location.hash='';return}const d=DEMO.d[dkey(key)];
   app.innerHTML='<h2></h2><p class="note">اكتب بياناتك وشوف تصميمك على الموبايل وانت بتشتغل.</p><div id="phw"></div><div class="tf" id="tf"></div><div class="err" id="te"></div><div class="row"><button class="btn big" id="tp" type="button">معاينة التصميم</button><a class="btn alt" href="#">رجوع</a></div>';
   app.querySelector('h2').textContent='تعديل تصميم '+dk[1];const root=mkPhone($('#phw'),170);let tm=0;
-  const upd=f=>{saveDemo();clearTimeout(tm);tm=setTimeout(()=>{const sc=root.closest('.pvs')||root.parentElement,y=sc.scrollTop;renderPV(root,key);settle(root);sc.scrollTop=y;const t=root.querySelector({n1:'#w1',n2:'#w2',when:'#wD',venue:'#wV',mapsUrl:'#wV',msg:'#wM',dress:'[data-k=dress]',notes:'[data-k=notes]',photos:'.ck'}[f]||'_');if(t)sc.scrollTop+=t.getBoundingClientRect().top-sc.getBoundingClientRect().top-60},150)};renderPV(root,key);
+  const upd=f=>{saveDemo();clearTimeout(tm);tm=setTimeout(()=>{const sc=root.closest('.pvs')||root.parentElement,y=sc.scrollTop;renderPV(root,key);settle(root);sc.scrollTop=y;const t=root.querySelector({n1:'#w1',n2:'#w2',when:'#wD',venue:'#wV',mapsUrl:'#wV',msg:'#wM',dress:'[data-k=dress]',notes:'[data-k=notes]',photos:'.ck'}[f]||'_');if(t)sc.scrollTop+=t.getBoundingClientRect().top-sc.getBoundingClientRect().top-60},150)};renderPV(root,key,key==='ward');
   SP[dkey(key)].filter(x=>!(key==='eve'&&(x[2]==='pal'||x[0]==='year'))).forEach(([f,l,t,opts])=>{const lb=el('label','',l);$('#tf').appendChild(lb);
     if(t==='theme'||t==='pal'){const c=el('div','chips row');const list=t==='theme'?Object.keys(T).filter(k=>(DES[k]||'Love')==='Love'):opts.map((_,i)=>i);
       const paint=()=>{c.textContent='';list.forEach(v=>{const b=el('button',d[f]===v?'sel':'',t==='theme'?(T[v][1]+' '+T[v][0]).trim():opts[v]);b.type='button';b.onclick=()=>{d[f]=v;paint();upd()};c.appendChild(b)})};paint();$('#tf').appendChild(c);return}
@@ -582,7 +583,7 @@ function tryView(key){const dk=[...CIR,...DK].find(x=>x[0]===key);if(!dk){locati
   $('#tf').appendChild(el('label','','صور (لحد 3)'));const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;const th=el('div','tph');$('#tf').append(fi,th);
   const paintP=()=>{th.textContent='';d.photos.forEach((p,j)=>{const w=el('div'),im=document.createElement('img');im.src=p.url;im.alt='';const x=el('button','','×');x.type='button';x.setAttribute('aria-label','حذف');x.onclick=()=>{poof(w);d.photos.splice(j,1);paintP();upd('photos')};const cap=document.createElement('input');cap.placeholder='حكاية الصورة';cap.value=p.cap||'';cap.maxLength=60;cap.oninput=()=>{p.cap=cap.value;upd('photos')};w.append(cap,im,x);th.appendChild(w)})};paintP();
   fi.onchange=async e=>{for(const f of e.target.files){if(d.photos.length>=3){$('#te').textContent='أقصى عدد 3 صور في التجربة.';break}const u=await shrink(f,500,.55);if(u)d.photos.push({url:u,cap:''})}e.target.value='';paintP();upd('photos')};
-  $('#tp').onclick=()=>{DEMO.sel=key;DEMO.ed[key]=1;saveDemo();pvScroll=true;location.hash=''}}
+  $('#tp').onclick=()=>{if(key==='ward'){clearTimeout(tm);renderPV(root,key,true);$('#phw').scrollIntoView({behavior:'smooth',block:'center'});return}DEMO.sel=key;DEMO.ed[key]=1;saveDemo();pvScroll=true;location.hash=''}}
 const ERR={'auth/operation-not-allowed':'الطريقة دي لسه مش متفعلة.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'المتصفح قفل النافذة، اسمح بيها وجرب تاني.','auth/invalid-phone-number':'رقم الموبايل مش مظبوط.','auth/invalid-verification-code':'الكود غلط.','auth/too-many-requests':'محاولات كتير، جرب بعد شوية.','auth/invalid-email':'الإيميل مش مظبوط.','auth/missing-password':'اكتب الباسورد.','auth/invalid-credential':'الإيميل أو الباسورد غلط.','auth/wrong-password':'الباسورد غلط.','auth/user-not-found':'مفيش حساب بالإيميل ده.','auth/email-already-in-use':'الإيميل ده مسجل قبل كده، ادخل بيه أو استعمل نسيت الباسورد.','auth/weak-password':'الباسورد ضعيف، لازم 6 حروف على الأقل.','auth/account-exists-with-different-credential':'الإيميل ده مسجل بطريقة دخول تانية. ادخل بيها وبعدين اربط الطريقة الجديدة من إعدادات الحساب.','auth/requires-recent-login':'لأمان حسابك سجّل دخول تاني وجرب.','auth/credential-already-in-use':'الحساب ده مربوط بمستخدم تاني.','auth/network-request-failed':'مشكلة في النت.','permission-denied':'مش مسموحلك بالعملية دي.'};
 const fail=c=>ERR[c]??('حصلت مشكلة: '+c);
 
@@ -1024,8 +1025,8 @@ return `<svg viewBox="0 0 200 200" aria-hidden="true">${o}</svg>`}
 function wardWed(wd,g){wd.classList.add('ward');const q=x=>wd.querySelector(x),hd=q('.hd'),w=new Date(g.metAt),ok=!isNaN(w),f=o=>ok?new Intl.DateTimeFormat('ar-EG',o).format(w):'';
 const fl=[0,1,2,3].map(i=>`<div class="cl ${['c0','c1','c2x','c3'][i]}">${wardBloom()}</div>`).join(''),t=(i,tag,c,x='')=>`<${tag} class="t ${c}" style="--i:${i}">${x}</${tag}>`;
 const msg=q('#wM');if(msg)msg.closest('.ws').hidden=true;
-hd.className='wh';hd.innerHTML=`<div class="pg rv">${fl}${t(0,'h2','','نتشرف')}${t(1,'p','','بكل مودة وحب بدعوتكم لحضور')}${t(2,'h2','','حفل خطوبة')}${t(3,'div','wn a')}${t(4,'div','wn b')}${t(5,'p','mm')}</div><div class="pg rv">${fl}${t(0,'h2','','ميعادنا')}${t(1,'div','tl3')}${t(3,'div','cpl',wardArt(true))}</div>`;
-const h=x=>hd.querySelector(x);h('.wn.a').textContent=g.n1||'';h('.wn.b').textContent=g.n2||'';h('.mm').textContent=g.msg||'وذلك بمشيئة الله تعالى';
+hd.className='wh';hd.innerHTML=`<div class="pg rv">${fl}${t(0,'h2','','نتشرف')}${t(1,'p','','بكل مودة وحب بدعوتكم لحضور')}${t(2,'h2','','حفل خطوبة')}${t(3,'div','wnm a')}${t(4,'div','wnm b')}${t(5,'p','mm')}</div><div class="pg rv">${fl}${t(0,'h2','','ميعادنا')}${t(1,'div','tl3')}${t(3,'div','cpl',wardArt(true))}</div>`;
+const h=x=>hd.querySelector(x);h('.wnm.a').textContent=g.n1||'';h('.wnm.b').textContent=g.n2||'';h('.mm').textContent=g.msg||'وذلك بمشيئة الله تعالى';
 [['التاريخ',f({weekday:'long'}),f({day:'numeric',month:'long',year:'numeric'})],['الوقت','الساعة',f({hour:'numeric',minute:'2-digit'})],['المكان',g.venue||'','']].forEach(([a,b,c])=>{const d=el('div');d.append(a,el('i'),el('b','',b),el('span','',c));h('.tl3').appendChild(d)});
 for(let i=0;i<12;i++){const p=el('span','pt3');p.style.cssText=`left:${(i*37)%95}%;animation-duration:${11+i%5*2}s;animation-delay:-${i*1.3}s`;hd.appendChild(p)}hd.style.cssText='position:relative;overflow:hidden';
 const date=q('#wD');if(date){date.hidden=true;q('#wT').hidden=true;date.previousElementSibling.textContent='فاضل على الخطوبة'}}
