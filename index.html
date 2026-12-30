@@ -809,6 +809,8 @@ async function viewGift(id){
 /* ---------- wedding: cloud photos, dress code, notes ---------- */
 const DRESS=[['أبيض','#FFFFFF'],['أوف وايت','#F5EFE0'],['ذهبي','#C9A24B'],['بيج','#D9C3A0'],['بني','#6F4E37'],['أسود','#141414'],['رمادي','#9A9A9A'],['فضي','#C9CDD2'],['كحلي','#1B2A4A'],['أزرق سماوي','#9CC3E0'],['نبيتي','#6B2437'],['أحمر','#B3263A'],['وردي','#F2B8C6'],['موف','#9B7BB8'],['أخضر زيتي','#6B7A45'],['أخضر زمردي','#1F6F55']];
 const WNOTES=['ممنوع اصطحاب الأطفال','ممنوع التصوير','ممنوع ارتداء اللون الأبيض (مخصص للعروسة)'];
+const WGUEST='الرجاء حضور المدعوين فقط',WALL=[...WNOTES,WGUEST];
+const noteList=()=>[[WNOTES[2],'الأبيض بجميع درجاته لا يليق إلا بالعروسة'],[WNOTES[0],'جنة الأطفال منازلهم'],[WNOTES[1],'عيشي اللحظة بعينيك، لا بعدسة هاتفك!'],[WGUEST,WGUEST]];
 const puff=list=>{const g=(f,dy)=>`<g fill="${f}">`+list.map(([x,y,r])=>`<circle cx="${x}" cy="${y+dy}" r="${r}"/>`).join('')+'</g>';
   return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="none"><filter id="f" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter><g filter="url(#f)">${g('#DCC796',12)}${g('#FFFDF8',0)}</g></svg>`)+'")'};
 let CLOUDS=null;
@@ -820,7 +822,7 @@ function cloudPhoto(it){const c=clouds(),f=el('figure','wf ck'),b=el('div','ck-b
 function wedExtraView(g,before){const sec=(k,title)=>{const x=el('section','ws rv');x.dataset.k=k;x.innerHTML=ORN;x.appendChild(el('div','sm',title));before.before(x);return x};
   const cols=(g.dress||[]).map(h=>DRESS.find(d=>d[1]===h)).filter(Boolean);
   if(cols.length){const x=sec('dress','Dress Code'),row=el('div','dc');cols.forEach(([n,h])=>{const d=el('div'),o=el('i');o.style.background=h;d.append(o,el('span','',n));row.appendChild(d)});x.appendChild(row)}
-  const notes=WNOTES.filter(n=>(g.notes||[]).includes(n));
+  const notes=noteList(g.theme==='ward').filter(n=>(g.notes||[]).includes(n[0])).map(n=>n[1]);
   if(notes.length){const x=sec('notes','ملاحظة هامة');notes.forEach(n=>x.appendChild(el('div','wn',n)))}}
 function laceWed(wd,g,pv){$('.hd',wd).insertAdjacentHTML('beforeend','<svg class="gz" viewBox="0 0 200 130" aria-hidden="true"><path d="M50 55Q100 0 150 55ZM100 27V14M58 55V110M80 55V110M120 55V110M142 55V110M42 110H158M32 120H168M80 62Q100 88 120 62M25 110V85M25 85Q5 70 25 48Q45 70 25 85M175 110V85M175 85Q155 70 175 48Q195 70 175 85M92 110q2-22 8-24q6 2 8 24M100 86v-5M10 120q20-12 30 0M160 120q14-12 30 0"/></svg>');wd.classList.add('lace');const P=$('#wP'),
   sec=(k,h,c)=>{const x=el('section','ws rv '+(c||''));x.dataset.k=k;if(h)x.appendChild(el('h3','lh',h));P.before(x);return x};
@@ -834,7 +836,7 @@ function wedExtraForm(box,o,changed){const lace=o.theme==='lace'||location.hash.
   const n=box.querySelector('.dn'),ds=box.querySelector('.ds');n.value=o.dress.length;
   const slots=()=>{ds.textContent='';o.dress.forEach((v,i)=>{const row=el('div','dr'),dot=el('i'),sel=document.createElement('select');sel.setAttribute('aria-label','اللون '+(i+1));DRESS.forEach(([t,h])=>{const p=el('option','',t);p.value=h;sel.appendChild(p)});sel.value=v;dot.style.background=v;sel.onchange=()=>{o.dress[i]=sel.value;dot.style.background=sel.value;changed('dress')};row.append(dot,sel);ds.appendChild(row)})};
   n.onchange=()=>{const k=+n.value,def=['#C9A24B','#141414','#F5EFE0','#6B2437'];o.dress=Array.from({length:k},(_,i)=>o.dress[i]||def[i]);slots();changed('dress')};slots();
-  WNOTES.forEach(t=>{const l=el('label','ck-n'),c=document.createElement('input');c.type='checkbox';c.checked=o.notes.includes(t);c.onchange=()=>{o.notes=WNOTES.filter(x=>x===t?c.checked:o.notes.includes(x));changed('notes')};l.append(c,el('span','',t));box.querySelector('.nc').appendChild(l)});
+  noteList(o.theme==='ward'||location.hash.includes('ward')).forEach(([t,shown])=>{const l=el('label','ck-n'),c=document.createElement('input');c.type='checkbox';c.checked=o.notes.includes(t);c.onchange=()=>{o.notes=WALL.filter(x=>x===t?c.checked:o.notes.includes(x));changed('notes')};l.append(c,el('span','',shown));box.querySelector('.nc').appendChild(l)});
   if(lace)[['program','برنامج اليوم (كل سطر: الساعة | الفقرة)','textarea'],['gift','حساب InstaPay للهدية (اختياري)','input']].forEach(([k,t,tag])=>{const i=document.createElement(tag);i.value=o[k]||'';i.maxLength=400;if(tag==='textarea')i.rows=5;i.setAttribute('aria-label',t);i.oninput=()=>{o[k]=i.value;changed(k)};box.append(el('label','',t),i)})}
 
 /* ---------- wedding: guest messages ---------- */
@@ -1139,7 +1141,7 @@ async function edit(id,theme){
   const eve=cur.theme==='eve',mx=eve?12:MAXP;if(eve){const lab_=(id,t)=>{$(id).previousElementSibling.textContent=t};lab_('#e1','من');lab_('#e2','إلى');lab_('#eD','موعد رأس السنة (العدّاد بيعد لحده)');lab_('#eM','رسالتك (بتظهر على ورقة أول ما السنة تبدأ)');lab_('#fP','صوركم (لحد 12 صورة، ولو سبت الحكاية فاضية هيتكتب اسم الشهر)');[$('#yV').parentElement.previousElementSibling,$('#yV').parentElement,$('#lV')].forEach(x=>x.style.display='none');if(!cur.metAt)cur.metAt=isoL(new Date(new Date().getFullYear()+1,0,1))}
   $('#eT').value=['دعوة زفاف','Mevro'].includes(cur.title)?'':cur.title;$('#e1').value=cur.n1;$('#e2').value=cur.n2;$('#eD').value=cur.metAt;$('#eM').value=cur.msg;if(cur.catKey==='WeddingInvitations'){wedEdit(cur);const x=el('div');$('#eP').previousElementSibling.before(x);wedExtraForm(x,cur,()=>{});x.id='wx';const ry=el('div');ry.id='ry';x.after(ry);const P=$('#eP');P.style.display=P.previousElementSibling.style.display='none'}(eve?nyMusicFields(cur):libUI(cur));if(cur.catKey==='WeddingInvitations')songPicker();if(cur.editUntil&&!isAdmin()){app.insertAdjacentHTML('afterbegin','<div class="free ew" data-until="'+cur.editUntil+'"></div>');ewTick()}
   if(cur.song){$('#sN').value=cur.song.name||'';$('#sY').value=cur.song.yt?'https://youtu.be/'+cur.song.yt:''}
-  const chips=()=>{const c=$('#chips');c.textContent='';Object.keys(T).filter(k=>(DES[k]||'Love')===cur.catKey).forEach(k=>{const b=el('button',cur.theme===k?'sel':'',(T[k][1]+' '+T[k][0]).trim());b.type='button';b.onclick=()=>{cur.theme=k;chips()};c.appendChild(b)});if($('#ry')){const ro=cur.theme==='shaadi'||cur.theme==='masry';royalForm($('#ry'),cur);$('#ry').hidden=!ro;$('#wx').hidden=ro}};chips();
+  const chips=()=>{const c=$('#chips');c.textContent='';Object.keys(T).filter(k=>(DES[k]||'Love')===cur.catKey).forEach(k=>{const b=el('button',cur.theme===k?'sel':'',(T[k][1]+' '+T[k][0]).trim());b.type='button';b.onclick=()=>{cur.theme=k;chips();if($('#wx'))wedExtraForm($('#wx'),cur,()=>{})};c.appendChild(b)});if($('#ry')){const ro=cur.theme==='shaadi'||cur.theme==='masry';royalForm($('#ry'),cur);$('#ry').hidden=!ro;$('#wx').hidden=ro}};chips();
   const list=(box,arr)=>{box.textContent='';arr.forEach((it,i)=>{const b=el('figure','board');let m;if(it.yt)m=yt(it.yt);else{m=document.createElement('img');m.src=it.url}
     const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','حذف');x.onclick=()=>{poof(x.parentElement);arr.splice(i,1);list(box,arr)};
     const t=document.createElement('textarea');t.value=it.cap||'';t.placeholder='اكتب حكاية '+(it.yt?'الفيديو':'الصورة');t.oninput=()=>it.cap=t.value;b.append(x,m,t);box.appendChild(b)})};
@@ -1274,6 +1276,10 @@ try{
 .gb-tw .gb-mic{position:absolute;left:6px;bottom:6px;min-width:34px;height:34px;padding:0 6px;justify-content:center;gap:4px;border-radius:999px}
 .gb-card{height:158px}.gb-card .gb-play{font-size:13px;padding:4px 14px}
 .ward #wC>div,.ward .wn,.ward #wC b{border-color:#6E1F28!important}.ward #wC>div,.ward .wn{border:1.5px solid #6E1F28!important;color:#6E1F28!important}
+.ward .orn path{stroke:#6E1F28}.ward .orn circle{fill:#6E1F28}
+body.full:has(#gv .wd.ward) #xb{background:linear-gradient(145deg,#8F3340e6,#6E1F28cc);border-color:#ffffff80}
+body.full:has(#gv .wd.ward) .ab .pb,.sc:has(.wd.ward) .ab .pb{background:linear-gradient(145deg,#8F3340e6,#6E1F28cc)!important;border-color:#ffffff80!important}
+body.full:has(#gv .wd.ward) .ab .pb svg,.sc:has(.wd.ward) .ab .pb svg{fill:#FFF6E8!important}
 .ph-note{display:block;color:#8d8d8d;font-size:13px;margin:4px 0 0}
 </style>
 <script>
