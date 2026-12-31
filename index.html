@@ -473,6 +473,8 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 let timer,roses,auth,db,me=null,afterLogin='',rv=null,note='';
 const clean=()=>{clearInterval(audT);if(plr&&plr.destroy){try{plr.destroy()}catch(e){}}plr=null;aud&&(aud.pause&&aud.pause(),aud.remove());aud=null;document.querySelectorAll('.ab').forEach(x=>x.remove());clearInterval(timer);roses&&roses.remove();roses=null;document.querySelectorAll('.envw').forEach(x=>x.remove())};
 const link=id=>location.origin+location.pathname+'#g/'+id;
+const SHARE='https://mevro.mevromemories.workers.dev'; // رابط الـ Cloudflare Worker، مثال: https://mevro.yourname.workers.dev
+const wedLink=id=>SHARE?SHARE.replace(/\/$/,'')+'/w/'+id:link(id);
 const shrink=(f,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)});
 const isAdmin=()=>{const u=auth.currentUser;return !!u&&u.email===ADMIN_EMAIL&&u.providerData.some(p=>p.providerId==='password')};
 const ST={pending:'قيد المراجعة',progress:'جاري التنفيذ',awaiting:'في انتظار العميل',completed:'مكتمل',rejected:'مرفوض'};
@@ -598,7 +600,7 @@ function gcard(id,g,adm){const t=T[g.theme]||T.lavender,c=el('div','card');
   const [o,e]=c.querySelectorAll('a');o.href='#g/'+id;e.href='#e/'+id;
   if(g.editUntil){const n=el('div','note ew');if(adm){n.textContent=g.editUntil>Date.now()?'مدة التعديل: باقي '+fmtL(g.editUntil-Date.now()):'مدة التعديل: منتهية';const rn=el('button','btn alt','تجديد مدة التعديل (٣ أيام)');rn.type='button';rn.onclick=async()=>{await updateDoc(doc(db,'gifts',id),{editUntil:Date.now()+EDIT_MS});admin(true)};e.before(n);c.querySelector('.b').appendChild(rn)}
     else if(g.editUntil>Date.now()){n.dataset.until=g.editUntil;e.before(n);e.dataset.edit=1}else{n.textContent='انتهت مدة التعديل. كلمنا على واتساب لو عايز تعدّل.';e.replaceWith(n)}}
-  if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(link(id));ev.target.textContent='اتنسخ ✓'};
+  if(adm){c.querySelector('.cp').onclick=ev=>{navigator.clipboard&&navigator.clipboard.writeText(g.catKey==='WeddingInvitations'?wedLink(id):link(id));ev.target.textContent='اتنسخ ✓'};
     const dl=c.querySelector('.dl');dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='متأكد؟ اضغط تاني';return}poof(dl.closest('.card'));await deleteDoc(doc(db,'gifts',id));admin(true)}}
   if(!adm){const d=el('button','btn alt','حذف التصميم');d.type='button';d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='هيتحذف نهائي، اضغط تاني';setTimeout(()=>{delete d.dataset.s;d.textContent='حذف التصميم'},4000);return}d.disabled=true;try{await deleteDoc(doc(db,'gifts',id));poof(c.closest('.strip')||c);setTimeout(()=>(c.closest('.strip')||c).remove(),350)}catch(e){d.disabled=false;d.textContent='متحذفش، جرّب تاني'}};c.querySelector('.b').appendChild(d)}
   if(g.catKey==='WeddingInvitations'){const m=el('a','btn alt','رسايل المدعوين');m.href='#m/'+id;c.querySelector('.b').appendChild(m);if(adm){const k=el('button','btn alt','نسخ لينك العروسين');k.type='button';k.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(wishLink(id));k.textContent='اتنسخ ✓'};c.querySelector('.b').appendChild(k);c.querySelector('.cp').textContent='نسخ لينك المدعوين'}}
@@ -932,18 +934,10 @@ async function ringsCard(n1,n2){
   const ring=(cx,a,b)=>{const g=x.createLinearGradient(cx-130,430,cx+130,690);['#8a6a24','#F7E3A1','#B8912F','#FFF1BE','#9a7628'].forEach((v,i)=>g.addColorStop(i/4,v));x.strokeStyle=g;x.lineWidth=30;x.beginPath();x.arc(cx,575,120,a,b);x.stroke()};
   ring(465,0,Math.PI*2);ring(615,0,Math.PI*2);ring(465,-1.15,-.25);
   x.fillStyle='#fff';x.strokeStyle='#9FB8CC';x.lineWidth=3;x.beginPath();[[615,400],[648,432],[615,468],[582,432]].forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a,b));x.closePath();x.fill();x.stroke();
-  return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
-function ringsShare(box,id){const w=el('div');box.appendChild(w);
-  getDoc(doc(db,'gifts',id)).then(async d=>{const g=d.data();if(!g||!g.n1||!g.n2)return;const blob=await ringsCard(g.n1,g.n2),file=new File([blob],'دعوة.jpg',{type:'image/jpeg'}),url=URL.createObjectURL(blob);
-    const img=el('img');img.src=url;img.alt=g.n1+' و '+g.n2;img.style.cssText='width:100%;max-width:300px;display:block;margin:10px auto;border-radius:12px';
-    const b=el('button','btn','ابعت الصورة مع اللينك'),note=el('p','note','');b.type='button';
-    b.onclick=async()=>{const text='دعوة زفاف '+g.n1+' و '+g.n2+' 💍\n'+link(id);navigator.clipboard&&navigator.clipboard.writeText(text).catch(()=>{});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});note.textContent='لو اللينك ما ظهرش تحت الصورة، الصقه (اتنسخ خلاص).'}catch(e){}}
-      else{const a=el('a');a.href=url;a.download='دعوة.jpg';a.click();note.textContent='نزّلنا الصورة ونسخنا اللينك، ابعتهم مع بعض.'}};
-    w.append(el('label','','صورة الدعوة'),img,b,note)}).catch(()=>{})}
-function shareWedding(box,id){ringsShare(box,id);[['لينك المدعوين (ابعته للمعازيم)',link(id),'دعوة زفاف 💌 '],['لينك العروسين (خاص بيكم، فيه الرسايل)',wishLink(id),'رسايل المدعوين 🤍 ']].forEach(([title,url,hi])=>{
+  return c.toDataURL('image/jpeg',.85)}
+function shareWedding(box,id){[['لينك المدعوين (ابعته للمعازيم)',wedLink(id),'دعوة زفاف 💌 '],['لينك العروسين (خاص بيكم، فيه الرسايل)',wishLink(id),'رسايل المدعوين 🤍 ']].forEach(([title,url,hi])=>{
   const i=el('input');i.readOnly=true;i.value=url;i.dir='ltr';i.onclick=()=>i.select();const r=el('div','row'),o=el('a','btn','افتح'),c=el('button','btn alt','نسخ'),w=el('a','btn alt','ابعت واتساب');
-  o.href=url.slice(url.indexOf('#'));c.type='button';c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);c.textContent='اتنسخ ✓'};w.href='https://wa.me/?text='+encodeURIComponent(hi+url);w.target='_blank';w.rel='noopener';r.append(o,c,w);box.append(el('label','',title),i,r)})}
+  o.href=url.includes('#')?url.slice(url.indexOf('#')):url;c.type='button';c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);c.textContent='اتنسخ ✓'};w.href='https://wa.me/?text='+encodeURIComponent(hi+url);w.target='_blank';w.rel='noopener';r.append(o,c,w);box.append(el('label','',title),i,r)})}
 
 /* ---------- royal Indian wedding (shaadi) ---------- */
 const RDEMO={head:'॥ श्री गणेशाय नमः ॥',gp:'Son of Mr. Sanjay Agarwal & Mrs. Rekha Agarwal',bp:'Daughter of Mr. Mahendra Singh Rathore & Mrs. Kavita Rathore',
@@ -1182,6 +1176,7 @@ async function edit(id,theme){
     try{cur.title=$('#eT').value.trim()||(cur.catKey==='WeddingInvitations'?'دعوة زفاف':'Mevro');cur.n1=$('#e1').value;cur.n2=$('#e2').value;cur.metAt=$('#eD').value;if($('#eS'))cur.since=$('#eS').value;cur.msg=$('#eM').value;if(cur.catKey==='WeddingInvitations'){cur.venue=$('#eV').value.trim();const mu=$('#eU').value.trim();if(mu&&!/^https:\/\//i.test(mu)){E.textContent='رابط الخريطة لازم يبدأ بـ https://';$('#sv').disabled=false;return}cur.mapsUrl=mu;cur.videos=[]}
       const pw=$('#eP').value;if(pw)cur.pw=await sha(pw);
       const sn=$('#sN').value.trim(),cov=cur.song&&cur.song.cover,lf=$('#sL')?$('#sL').value:'',lt=lf&&(LIB.find(t=>t.file===lf)||{}).title;cur.song=(sn||sid||cov||lf)?{name:sn||lt||'أغنيتنا',yt:lf?null:(sid||null),file:lf||null,cover:cov||null}:null;if(cur.theme==='eve'&&$('#nI')){cur.nyIntro=$('#nI').value;cur.nyAfter=$('#nA').value;cur.song=null}
+      if(cur.catKey==='WeddingInvitations'&&cur.n1&&cur.n2)cur.og=await ringsCard(cur.n1,cur.n2);
       const data={...cur,ownerUid:cur.ownerUid||u.uid,createdAt:cur.createdAt||Date.now(),updatedAt:Date.now()};delete data.id;
       if(JSON.stringify(data).length>950000){E.textContent='الصور كتير أو كبيرة. قلل الصور وجرب تاني.';$('#sv').disabled=false;return}
       const gr=doc(db,'gifts',cur.id);
